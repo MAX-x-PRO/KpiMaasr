@@ -5,30 +5,28 @@
 
 ### ERD декларативно:
 
-Сутності: user, author, book, review, comment, shelf (список книг)
+Сутності: user, book, review, comment, shelf (список книг)
 Атрибути:
 
 User: ID - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
 
-Author	: ID - UUID; name - str; surname - str; email - str; pass_hash - str;
+Book: ID - UUID; title - str; author_id - UUID; genre - str; description - str; status - enum (draft, published, archived, prem_published); rating - float; // Premium published - книга доступна лише користувачам з преміум-підпискою
 
-Book: ID - UUID; title - str; author_id - UUID; genre - str; description - str;
+Review: ID - UUID; book_id - UUID; user_id - UUID; text - str; rating - float; review_rating - float; status - enum (draft, pending, approved, rejected) // review_rating - Користувачі можуть оцінювати рецензії на книги
 
-Review: ID - UUID; book_id - UUID; user_id - UUID; text - str; rating - float; review_rating - float; // review_rating - Користувачі можуть оцінювати рецензії на книги
-
-Comment: ID - UUID; book_id - UUID; user_id - UUID; text - str;
+Comment: ID - UUID; book_id - UUID; user_id - UUID; text - str; status - enum (pending, approved, rejected) // Коментарі на рецензії не розглядаються, внести до OoS
 
 Shelf: ID - UUID; user_id - UUID; name - str; description - str; // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
 
 Зв'язки: 
 
-Author 1..N - 0..N Book: Один автор може написати багато книг, або не писати їх зовсім, одна книга може мати не менше одного автора.
+User 1..N - 0..N Book: Один автор може написати багато книг, або не писати їх зовсім, одна книга може мати не менше одного автора.
 
 Book 1..1 - 0..N Review: Одна книга може мати нуль або багато рецензій, але рецензія не може бути без книги, або бути одночасно до декількох. // Рецензії на серії книг не розглядаються, внести до OoS
 
 Book 1..1 - 0..N Comment: Одна книга може мати нуль або багато коментарів, але коментар не може бути без книги, або бути одночасно до декількох.
 
-Shelf 0..N - 0..N Book: Користувач може створювати власні полиці (списки книг), або не створювати їх зовсім, одна книга може бути на одній, декількох полицях, або не бути на них взагалі
+Shelf 0..N - 0..N Book: Полиці може не належати книг, а може належити декілька; одна книга може бути на одній, декількох полицях, або не бути на них взагалі
 
 Shelf 0..N - 1..1 User: Користувач може створювати нуль або багато полиць, але полиця не може бути без користувача. // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
 
@@ -36,7 +34,7 @@ Shelf 0..N - 1..1 User: Користувач може створювати ну�
 
 - 3NF
 - Узгодженість типів
-- Відсутність непотрібних асооціативних сутностей
+- Відсутність непотрібних асооціативних сутностей (асоціативна сутність - тільки коли сам зв'язок має атрибути)
 - Відсутність надлишкових сутностей і атрибутів
 - Відпооовіднсть імен сутностей і атрибутів в ERD і в декларативному описі
 - Можливі статуси (стани) сутностей оооодноозначно визначаються атрибутами enum типу
