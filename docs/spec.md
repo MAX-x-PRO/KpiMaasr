@@ -10,13 +10,15 @@
 
 User: id - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
 
-Book: id - UUID; title - str; genre - str; description - str; status - enum (draft, published, archived, prem_published); rating - float; // Premium published - книга доступна лише користувачам з преміум-підпискою
+Book: id - UUID; title - str; description - str; status - enum (draft, published, archived, prem_published); // Premium published - книга доступна лише користувачам з преміум-підпискою
 
-Review: id - UUID; text - str; rating - float; review_rating - float; status - enum (draft, pending, approved, rejected) // review_rating - Користувачі можуть оцінювати рецензії на книги
+Review: id - UUID; text - str; rating - float; review_rating - float; status - enum (draft, pending, approved, rejected) // review_rating - Користувачі можуть оцінювати рецензії на книги (логіка бекенду)
 
-Comment: id - UUID; text - str; status - enum (pending, approved, rejected) // Коментарі на рецензії не розглядаються, внести до OoS
+Comment: id - UUID; text - str; status - enum (pending, approved, rejected)
 
-Shelf: id - UUID; name - str; description - str; // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
+Shelf: id - UUID; name - str; description - str;
+
+Genre: name - str; description - str;
 
 Зв'язки: 
 
@@ -28,11 +30,13 @@ Book 1..1 - 0..N Comment: Одна книга може мати нуль або 
 
 Shelf 0..N - 0..N Book: Полиці може не належати книг, а може належити декілька; одна книга може бути на одній, декількох полицях, або не бути на них взагалі
 
-Shelf 0..N - 1..1 User: Користувач може створювати нуль або багато полиць, але полиця не може бути без користувача. // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
+Shelf 0..N - 1..1 User: Користувач може створювати нуль або багато полиць, але полиця не може бути без користувача.
 
 User 1..1 - 0..N Review: Один користувач може написати нуль або багато рецензій, але рецензія не може бути без користувача, або бути одночасно до декількох.
 
 User 1..1 - 0..N Comment: Один користувач може написати нуль або багато коментарів, але коментар не може бути без користувача, або бути одночасно до декількох.
+
+Book 0..N - 1..N Genre: Книга може належати до 1 або багатьох жанрів, жанр може мати нуль або багато книг.
 
 ### Критерії приняття:
 
