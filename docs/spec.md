@@ -5,20 +5,22 @@
 
 ### ERD декларативно:
 
-Сутності: user, book, review, comment, shelf (список книг)
+Сутності: User, Book, Review, Comment, Shelf (список книг), Genre
 Атрибути:
 
 User: id - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
 
 Book: id - UUID; title - str; description - str; status - enum (draft, published, archived, prem_published); // Premium published - книга доступна лише користувачам з преміум-підпискою
 
-Review: id - UUID; text - str; rating - float; review_rating - float; status - enum (draft, pending, approved, rejected) // review_rating - Користувачі можуть оцінювати рецензії на книги (логіка бекенду)
+Review: id - UUID; text - str; rating - float; status - enum (draft, pending, approved, rejected)
 
 Comment: id - UUID; text - str; status - enum (pending, approved, rejected)
 
 Shelf: id - UUID; name - str; description - str;
 
-Genre: name - str; description - str;
+Genre: id - UUID; name - str; description - str;
+
+ReviewVote: id - UUID; vote - enum (up, down);
 
 Зв'язки: 
 
