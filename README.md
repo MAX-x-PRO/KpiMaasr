@@ -28,7 +28,7 @@
 * Коментарі на рецензії,
 
 ## Точки входу для перевірки:
-* 1 завдання: [Defense-lab1](./docs/DEFENSE-lab1.md)
+* 1 завдання: [Defense-lab1](./docs/er-data-model/DEFENSE-lab1.md)
 
 
 ## ER-діаграма
