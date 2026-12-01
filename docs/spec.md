@@ -5,40 +5,42 @@
 
 ### ERD декларативно:
 
-Сутності: User, Book, Review, Comment, Shelf (список книг), Genre
-Атрибути:
+#### Сутності: 
+User, Book, Review, Comment, Shelf (список книг), Genre
 
-User: id - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
+#### Атрибути:
 
-Book: id - UUID; title - str; description - str; status - enum (draft, published, archived, prem_published); // Premium published - книга доступна лише користувачам з преміум-підпискою
+- **User**: id - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
 
-Review: id - UUID; text - str; rating - float; status - enum (draft, pending, approved, rejected)
+- **Book**: id - UUID; title - str; description - str; status - enum (draft, published, archived, prem_published);
 
-Comment: id - UUID; text - str; status - enum (pending, approved, rejected)
+- **Review**: id - UUID; text - str; rating - float; status - enum (draft, pending, approved, rejected)
 
-Shelf: id - UUID; name - str; description - str;
+- **Comment**: id - UUID; text - str; status - enum (pending, approved, rejected)
 
-Genre: id - UUID; name - str; description - str;
+- **Shelf**: id - UUID; name - str; description - str;
 
-ReviewVote: id - UUID; vote - enum (up, down);
+- **Genre**: id - UUID; name - str; description - str;
 
-Зв'язки: 
+- **ReviewVote**: id - UUID; vote - enum (up, down);
 
-User 1..N - 0..N Book: Один автор може написати багато книг, або не писати їх зовсім, одна книга може мати не менше одного автора.
+#### Зв'язки: 
 
-Book 1..1 - 0..N Review: Одна книга може мати нуль або багато рецензій, але рецензія не може бути без книги, або бути одночасно до декількох.
+- `User 1..N - 0..N Book`: Один автор може написати багато книг, або не писати їх зовсім, одна книга може мати не менше одного автора.
 
-Book 1..1 - 0..N Comment: Одна книга може мати нуль або багато коментарів, але коментар не може бути без книги, або бути одночасно до декількох.
+- `Book 1..1 - 0..N Review`: Одна книга може мати нуль або багато рецензій, але рецензія не може бути без книги, або бути одночасно до декількох.
 
-Shelf 0..N - 0..N Book: Полиці може не належати книг, а може належити декілька; одна книга може бути на одній, декількох полицях, або не бути на них взагалі
+- `Book 1..1 - 0..N Comment`: Одна книга може мати нуль або багато коментарів, але коментар не може бути без книги, або бути одночасно до декількох.
 
-Shelf 0..N - 1..1 User: Користувач може створювати нуль або багато полиць, але полиця не може бути без користувача.
+- `Shelf 0..N - 0..N Book`: Полиці може не належати книг, а може належити декілька; одна книга може бути на одній, декількох полицях, або не бути на них взагалі
 
-User 1..1 - 0..N Review: Один користувач може написати нуль або багато рецензій, але рецензія не може бути без користувача, або бути одночасно до декількох.
+- `Shelf 0..N - 1..1 User`: Користувач може створювати нуль або багато полиць, але полиця не може бути без користувача.
 
-User 1..1 - 0..N Comment: Один користувач може написати нуль або багато коментарів, але коментар не може бути без користувача, або бути одночасно до декількох.
+- `User 1..1 - 0..N Review`: Один користувач може написати нуль або багато рецензій, але рецензія не може бути без користувача, або бути одночасно до декількох.
 
-Book 0..N - 1..N Genre: Книга може належати до 1 або багатьох жанрів, жанр може мати нуль або багато книг.
+- `User 1..1 - 0..N Comment`: Один користувач може написати нуль або багато коментарів, але коментар не може бути без користувача, або бути одночасно до декількох.
+
+- `Book 0..N - 1..N Genre`: Книга може належати до 1 або багатьох жанрів, жанр може мати нуль або багато книг.
 
 ### Критерії приняття:
 
