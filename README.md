@@ -26,3 +26,63 @@
 * Рецензії на серії книг,
 * Історія та біллінг підписок - зберігаємо лише поточний стан підписки користувача,
 * Коментарі на рецензії,
+
+## Точки входу для перевірки:
+* 1 завдання: [Defense-lab1](./docs/DEFENSE-lab1.md)
+
+
+## ER-діаграма
+
+```mermaid
+erDiagram
+    User {
+        UUID id
+        str nickname
+        str name
+        str surname
+        str email
+        str pass_hash
+        enum sub_type "basic, prem"
+    }
+
+    Book {
+        UUID id
+        str title
+        str description
+        enum status "draft, published, archived, prem_published"
+    }
+
+    Review {
+        UUID id
+        str text
+        float rating
+        enum status "draft, pending, approved, rejected"
+    }
+
+    Comment {
+        UUID id
+        str text
+        enum status "pending, approved, rejected"
+    }
+
+    Shelf {
+        UUID id
+        str name
+        str description
+    }
+
+    Genre {
+        UUID id
+        str name
+        str description
+    }
+
+    User }|--o{ Book : "writes"
+    User ||--o{ Shelf : "creates"
+    User ||--o{ Review : "writes"
+    User ||--o{ Comment : "writes"
+    Book ||--o{ Review : "has"
+    Book ||--o{ Comment : "has"
+    Book }o--|{ Genre : "belongs to"
+    Shelf }o--o{ Book : "contains"
+```
