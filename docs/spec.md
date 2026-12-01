@@ -5,21 +5,32 @@
 
 ### ERD декларативно:
 
-Сутності: Коористувач, автор, книга, реценія, коментар, полиця (список книг)
+Сутності: user, author, book, review, comment, shelf (список книг)
 Атрибути:
 
-Користвач: ID - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
+User: ID - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
 
-Автор: ID - UUID; name - str; surname - str; email - str; pass_hash - str;
+Author	: ID - UUID; name - str; surname - str; email - str; pass_hash - str;
 
-Книга: ID - UUID; title - str; author_id - UUID; genre - str; description - str;
+Book: ID - UUID; title - str; author_id - UUID; genre - str; description - str;
 
-Реценія: ID - UUID; book_id - UUID; user_id - UUID; text - str; rating - float; review_rating - float; // review_rating - Користувачі можуть оцінювати рецензії на книги
+Review: ID - UUID; book_id - UUID; user_id - UUID; text - str; rating - float; review_rating - float; // review_rating - Користувачі можуть оцінювати рецензії на книги
 
-Кооментар: ID - UUID; book_id - UUID; user_id - UUID; text - str;
+Comment: ID - UUID; book_id - UUID; user_id - UUID; text - str;
 
-Полиця: ID - UUID; user_id - UUID; name - str; description - str; // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
+Shelf: ID - UUID; user_id - UUID; name - str; description - str; // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
 
+Зв'язки: 
+
+Author 1..N - 0..N Book: Один автор може написати багато книг, або не писати їх зовсім, одна книга може мати не менше одного автора.
+
+Book 1..1 - 0..N Review: Одна книга може мати нуль або багато рецензій, але рецензія не може бути без книги, або бути одночасно до декількох. // Рецензії на серії книг не розглядаються, внести до OoS
+
+Book 1..1 - 0..N Comment: Одна книга може мати нуль або багато коментарів, але коментар не може бути без книги, або бути одночасно до декількох.
+
+Shelf 0..N - 0..N Book: Користувач може створювати власні полиці (списки книг), або не створювати їх зовсім, одна книга може бути на одній, декількох полицях, або не бути на них взагалі
+
+Shelf 0..N - 1..1 User: Користувач може створювати нуль або багато полиць, але полиця не може бути без користувача. // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
 
 ### Критерії приняття:
 
