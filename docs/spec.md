@@ -8,15 +8,15 @@
 Сутності: user, book, review, comment, shelf (список книг)
 Атрибути:
 
-User: ID - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
+User: id - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
 
-Book: ID - UUID; title - str; author_id - UUID; genre - str; description - str; status - enum (draft, published, archived, prem_published); rating - float; // Premium published - книга доступна лише користувачам з преміум-підпискою
+Book: id - UUID; title - str; genre - str; description - str; status - enum (draft, published, archived, prem_published); rating - float; // Premium published - книга доступна лише користувачам з преміум-підпискою
 
-Review: ID - UUID; book_id - UUID; user_id - UUID; text - str; rating - float; review_rating - float; status - enum (draft, pending, approved, rejected) // review_rating - Користувачі можуть оцінювати рецензії на книги
+Review: id - UUID; text - str; rating - float; review_rating - float; status - enum (draft, pending, approved, rejected) // review_rating - Користувачі можуть оцінювати рецензії на книги
 
-Comment: ID - UUID; book_id - UUID; user_id - UUID; text - str; status - enum (pending, approved, rejected) // Коментарі на рецензії не розглядаються, внести до OoS
+Comment: id - UUID; text - str; status - enum (pending, approved, rejected) // Коментарі на рецензії не розглядаються, внести до OoS
 
-Shelf: ID - UUID; user_id - UUID; name - str; description - str; // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
+Shelf: id - UUID; name - str; description - str; // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
 
 Зв'язки: 
 
