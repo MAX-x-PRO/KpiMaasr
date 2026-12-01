@@ -5,6 +5,21 @@
 
 ### ERD декларативно:
 
+Сутності: Коористувач, автор, книга, реценія, коментар, полиця (список книг)
+Атрибути:
+
+Користвач: ID - UUID; nickname - str; name - str; surname - str; email - str; pass_hash - str; sub_type - enum (basic, prem); 
+
+Автор: ID - UUID; name - str; surname - str; email - str; pass_hash - str;
+
+Книга: ID - UUID; title - str; author_id - UUID; genre - str; description - str;
+
+Реценія: ID - UUID; book_id - UUID; user_id - UUID; text - str; rating - float; review_rating - float; // review_rating - Користувачі можуть оцінювати рецензії на книги
+
+Кооментар: ID - UUID; book_id - UUID; user_id - UUID; text - str;
+
+Полиця: ID - UUID; user_id - UUID; name - str; description - str; // Можливо будуть автоматично створені полиці без прив'язки до користувача (user_id - nullable), але не факт
+
 
 ### Критерії приняття:
 
