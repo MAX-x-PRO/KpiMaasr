@@ -14,6 +14,8 @@ User, Book, Review, Comment, Shelf (список книг), Genre
 
 - **Book**: id - UUID; title - str; description - str; status - enum (draft, published, archived, prem_published);
 
+- **BookMetadata**: id - UUID; isbn - str; publication_date - date; pages - int; language - str;
+
 - **Review**: id - UUID; text - str; rating - float; status - enum (draft, pending, approved, rejected)
 
 - **Comment**: id - UUID; text - str; status - enum (pending, approved, rejected)
@@ -22,7 +24,9 @@ User, Book, Review, Comment, Shelf (список книг), Genre
 
 - **Genre**: id - UUID; name - str; description - str;
 
-- **ReviewVote**: id - UUID; vote - enum (up, down);
+- **SubscriptionOnAuthor**: id - UUID; notification_settings - enum (all, recomend, nothing); subscription_date - timestamp; 
+
+- **SubscriptionOnGenre**: id - UUID; notification_settings - enum (all, recomend, nothing); subscription_date - timestamp;
 
 #### Зв'язки: 
 
@@ -41,6 +45,10 @@ User, Book, Review, Comment, Shelf (список книг), Genre
 - `User 1..1 - 0..N Comment`: Один користувач може написати нуль або багато коментарів, але коментар не може бути без користувача, або бути одночасно до декількох.
 
 - `Book 0..N - 1..N Genre`: Книга може належати до 1 або багатьох жанрів, жанр може мати нуль або багато книг.
+
+- `User 0..N - 0..N SubscriptionOnAuthor`: Один користувач може підписатись на будь яку кількість авторів. Будь яка кількість ористувачів може бутти підписана до одного автора
+
+- `User 0..N - 0..N SubscriptionOnGenre`: Один користувач може підписатись на будь яку кількість жанрів. Будь яка кількість ористувачів може бутти підписана до одного жанру
 
 ### Критерії приняття:
 
