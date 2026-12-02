@@ -12,6 +12,7 @@
 - Authorised user
 - Premium user
 - Author
+- Moderator
 - Subscription system (Коли сама ініціює взаємодію щодо зміни рівня підписки)
 
 ### Критеріїї прийняття:

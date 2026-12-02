@@ -55,3 +55,6 @@ Moderator:
 - Block a book
 - Block a comment
 - Block a review
+
+Subscription service: 
+- Downgrade subscription
