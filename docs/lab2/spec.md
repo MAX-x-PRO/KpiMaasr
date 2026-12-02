@@ -5,7 +5,14 @@
 
 **Заплановані виходи:** 3 артефакти: UC-діаграми, user stories, вимоги з трасуванням; специфікація spec.md та точка входу DEFENSE.md
 
+### Actors
 
+- User
+- Anonymus user
+- Authorised user
+- Premium user
+- Author
+- Subscription system (Коли сама ініціює взаємодію щодо зміни рівня підписки)
 
 ### Критеріїї прийняття:
 
