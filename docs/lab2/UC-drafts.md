@@ -14,6 +14,7 @@
 - Anonymus user
 - Authorised user
 - Premium user
+- Moderator
 - Author
 - Subscription service (Коли сама ініціює взаємодію щодо зміни рівня підписки)
 
@@ -23,17 +24,19 @@
 - User -> Authorised user
 - Authorised user -> Author
 - Authorised user -> Premium user
+- Authorised user -> Moderator
 
 ### Use cases
 
 User data/account:
 - Register an account
 - Authorise
-- - Log-in with google
+- Log-in with google
 - Change pass
 - Change name, surname, nickname
 - Change login information (email, phone)
 - Upgrade subscription
+- Downgrade subscription
 - Log-out
 - Delete account
 
@@ -43,6 +46,7 @@ Reader:
 - Filter search results
 - Choose book
 - Open reader
+- Open reader of premium book
 - Choose chapter
 - Save chapter (add bookmark)
 - Leave a comment
