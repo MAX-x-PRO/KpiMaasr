@@ -25,9 +25,7 @@
 
 User:
 - Search for a book by name <- <<extend\>> Sort search results; Filter search results
-- Choose book
-- Open reader
-- Choose chapter
+- Read a book
 
 Anonymus User:
 - Register an account
@@ -44,7 +42,7 @@ Authorised user:
 - Delete a shelf
 
 Premium User:
-Open reader <- <<extend\>> Open reader of premium book
+- Read a book <- <<extend\>> Read a premium book
 
 Author:
 - Add a book draft -> <<include\>> Choose a genre of a book
