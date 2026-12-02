@@ -42,27 +42,46 @@ erDiagram
         str surname
         str email
         str pass_hash
-        enum sub_type "basic, prem"
+        enum sub_type
+        str phone
+        enum role
     }
 
     Book {
         UUID id
         str title
         str description
-        enum status "draft, published, archived, prem_published"
+        enum status
+    }
+
+    BookMetadata {
+        UUID id
+        str isbn
+        date publication_date
+        int pages
+        str language
+    }
+
+    Chapter {
+        UUID id
+        str name
+        str description
+        int chapter_number
+        int start_page
+        int end_page
     }
 
     Review {
         UUID id
         str text
         float rating
-        enum status "draft, pending, approved, rejected"
+        enum status
     }
 
     Comment {
         UUID id
         str text
-        enum status "pending, approved, rejected"
+        enum status
     }
 
     Shelf {
@@ -77,12 +96,35 @@ erDiagram
         str description
     }
 
+    SubscriptionOnAuthor {
+        UUID id
+        enum notification_settings
+        timestamp subscription_date
+    }
+
+    SubscriptionOnGenre {
+        UUID id
+        enum notification_settings
+        timestamp subscription_date
+    }
+
     User }|--o{ Book : "writes"
     User ||--o{ Shelf : "creates"
     User ||--o{ Review : "writes"
     User ||--o{ Comment : "writes"
+    User ||--o{ SubscriptionOnAuthor : "subscribes"
+    User ||--o{ SubscriptionOnAuthor : "is followed by"
+    User ||--o{ SubscriptionOnGenre : "subscribes"
+
+    Book ||--|| BookMetadata : "has"
+    Book ||--|{ Chapter : "consists of"
     Book ||--o{ Review : "has"
     Book ||--o{ Comment : "has"
     Book }o--|{ Genre : "belongs to"
+
     Shelf }o--o{ Book : "contains"
+
+    Genre ||--o{ SubscriptionOnGenre : "has"
+    Genre ||--o{ Genre : "has subgenre"
+
 ```
