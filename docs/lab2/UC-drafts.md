@@ -1,8 +1,3 @@
-### TODO in data model:
-- Add User.phone attribute
-- Add moderator to a model
-
-
 ### TODO there:
 - Explain/extend at least 1 UC 
 
@@ -28,50 +23,33 @@
 
 ### Use cases
 
-User data/account:
-- Register an account
-- Authorise
-- Log-in with google
-- Change pass
-- Change name, surname, nickname
-- Change login information (email, phone)
-- Upgrade subscription
-- Downgrade subscription
-- Log-out
-- Delete account
-
-Reader:
-- Search for a book by name
-- Sort search results
-- Filter search results
+User:
+- Search for a book by name <- <<extend\>> Sort search results; Filter search results
 - Choose book
 - Open reader
-- Open reader of premium book
 - Choose chapter
-- Save chapter (add bookmark)
-- Leave a comment
-- Leave a review
-- Vote +/- on a review
 
-Shelfs:
-- Add a shelf
-- Edit a shelf
+Anonymus User:
+- Register an account
+- Authorise <- <<extend\>> Log-in with google
+
+Authorised user:
+- Edit profile -> <<include\>> Change pass; Change name, surname, nickname; Change login information (email, phone)
+- Control subscription -> <<include\>> Upgrade subscription; Cancel subscription
+- Log-out <- <<extend\>> Delete account
+- Save chapter (add bookmark)
+- Leave a comment <- <<extend\>> Leave a review
+- Vote +/- on a review
+- Add a shelf -> <<include\>> Edit a shelf -> <<include\>> Add a book to a shelf; Remove a book from a shelf
 - Delete a shelf
-- Add a book to a shelf
+
+Premium User:
+Open reader <- <<extend\>> Open reader of premium book
 
 Author:
-- Add a book draft
-- Choose a book draft to edit
-- Choose a genre of a book
-- Edit name and description of a book
-- Edit a book draft
+- Add a book draft -> <<include\>> Choose a genre of a book
+- Choose a book draft to edit <- <<extend\>> Edit name and description of a book; Edit a book draft
 - Publish a book
-
-User:
-- Open settings
-- Choose page theme
-- Choose reader style (by page, freely | vertical, horizontal)
-- Switch between menu sections
 
 Moderator:
 - Accept book publishing
