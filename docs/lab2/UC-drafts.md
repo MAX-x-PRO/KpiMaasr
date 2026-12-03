@@ -1,5 +1,4 @@
 ### TODO there:
-- Explain/extend at least 1 UC 
 
 ---
 
