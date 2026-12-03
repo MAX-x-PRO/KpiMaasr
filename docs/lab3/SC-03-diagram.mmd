@@ -1,4 +1,5 @@
 sequenceDiagram
+    autonumber
     actor Reader
     participant UI as ReaderUI
     participant Service as ReaderService
@@ -20,12 +21,15 @@ sequenceDiagram
     Service->>Access: checkBookAccess(bookData, userId)
     activate Access
 
-    Access->>User: getUserSubscription(userId)
-    activate User
-    User-->>Access: subscriptionData
-    deactivate User
-
-    Access-->>Service: errorData
+    alt userId != null
+        Access->>User: getUserSubscription(userId)
+        activate User
+        User-->>Access: subscriptionData
+        deactivate User
+        Access-->>Service: errorData
+    else userId == null
+        Access-->>Service: errorData
+    end
     deactivate Access
 
     Service->>Access: getSubscriptionOffer(errorData)
@@ -36,5 +40,5 @@ sequenceDiagram
     Service-->>UI: subscriptionOffer
     deactivate Service
 
-    UI-->>Reader: renderSubscriptionOffer(errorData)
+    UI-->>Reader: renderSubscriptionOffer(subscriptionOffer)
     deactivate UI

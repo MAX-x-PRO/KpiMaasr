@@ -16,9 +16,9 @@ Entitys
 ### Розподіл:
 
 - SC-01: Reader, ReaderUI, ReaderService, Book, Chapter
-- SC-02: Reader, PremiumUser ReaderUI, ReaderService, AccessService, Book, Chapter, User
+- SC-02: PremiumUser ReaderUI, ReaderService, AccessService, Book, Chapter, User
 - SC-03: Reader, ReaderUI, ReaderService, AccessService, Book, User 
-- SC-04: Reader, ReaderUI, ReaderService, AccessService, Book
+- SC-04: Reader, ReaderUI, ReaderService, AccessService, Book, User
 
 ### Дії:
 
@@ -36,6 +36,7 @@ SC-04: Відкрити книгу за прямим посиланням (UI) -
 - *bookData\** -> до ReaderService
 - getChaptersById(bookId)
 - *chaptersList\** -> до ReaderUI
+- renderChapterItem(chapter)
 - renderChapterList(chapterList)
 - selectChapter(chapterId)
 - getChapterText(chapterId)

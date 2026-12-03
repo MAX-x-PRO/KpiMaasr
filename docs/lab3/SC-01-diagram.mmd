@@ -1,4 +1,5 @@
 sequenceDiagram
+    autonumber
     actor Reader
     participant UI as ReaderUI
     participant Service as ReaderService
@@ -16,15 +17,21 @@ sequenceDiagram
     Book-->>Service: bookData
     deactivate Book
 
-    Service->>Chapter: getChaptersById(bookId)
-    activate Chapter
-    Chapter-->>Service: chaptersList
-    deactivate Chapter
+    opt bookData.status == "published"
+        Service->>Chapter: getChaptersById(bookId)
+        activate Chapter
+        Chapter-->>Service: chaptersList
+        deactivate Chapter
+    end
 
     Service-->>UI: chaptersList
     deactivate Service
 
-    UI-->>Reader: renderChapterList(chapterList)
+    loop Для кожної глави в chaptersList
+        UI->>UI: renderChapterItem(chapter)
+    end
+
+    UI-->>Reader: renderChapterList(chaptersList)
     deactivate UI
 
     Reader->>UI: selectChapter(chapterId)

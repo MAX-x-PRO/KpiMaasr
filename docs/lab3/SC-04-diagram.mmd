@@ -1,4 +1,5 @@
 sequenceDiagram
+    autonumber
     actor Reader
     participant UI as ReaderUI
     participant Service as ReaderService
@@ -20,16 +21,19 @@ sequenceDiagram
     Service->>Access: checkBookAuthorship(bookData, userId)
     activate Access
 
-    Access->>User: getUserById(userId)
-    activate User
-    User-->>Access: userData
-    deactivate User
-
-    Access-->>Service: errorData
+    alt userId != null
+        Access->>User: getUserById(userId)
+        activate User
+        User-->>Access: userData
+        deactivate User
+        Access-->>Service: errorData
+    else userId == null
+        Access-->>Service: errorData
+    end
     deactivate Access
 
     Service-->>UI: unavailableBookErrorData
     deactivate Service
 
-    UI-->>Reader: renderAccessError)
+    UI-->>Reader: renderAccessError(unavailableBookErrorData)
     deactivate UI

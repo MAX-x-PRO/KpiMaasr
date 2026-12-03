@@ -1,4 +1,5 @@
 sequenceDiagram
+    autonumber
     actor PremiumUser
     participant UI as ReaderUI
     participant Service as ReaderService
@@ -26,7 +27,11 @@ sequenceDiagram
     User-->>Access: subscriptionData
     deactivate User
 
-    Access-->>Service: accessGranted
+    alt bookData.status == "prem_published" && subscriptionData.sub_type == "prem"
+        Access-->>Service: accessGranted
+    else
+        Access-->>Service: errorData
+    end
     deactivate Access
 
     Service->>Chapter: getChaptersById(bookId)
@@ -37,7 +42,7 @@ sequenceDiagram
     Service-->>UI: chaptersList
     deactivate Service
 
-    UI-->>PremiumUser: renderChapterList(chapterList)
+    UI-->>PremiumUser: renderChapterList(chaptersList)
     deactivate UI
 
     PremiumUser->>UI: selectChapter(chapterId)
