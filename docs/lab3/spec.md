@@ -35,12 +35,22 @@
 
 ### Учасники сценарію:
 
-- Reader
-- ReaderUI
-- ReaderService
-- AccessService
-- Book
-- Chapter
+- Reader - читач, ініціює дії
+- PremiumUser - читач з активною підпискою
+- ReaderUI - клієнтська частина, приймає запити, рендерить список глав, текст глави і т.д
+- ReaderService - перевіряє книгу на статус та контролює процес відкриття книги
+- AccessService - Перевіряє права доступу до книги у користувача
+- Book - сама книга, її дані
+- Chapter - глава книги і її текст
+- User - обліковий запис читача, наявність підписки
+
+### Розподіл:
+
+- SC-01: Reader, ReaderUI, ReaderService, Book, Chapter
+- SC-02: Reader, ReaderUI, ReaderService, AccessService, Book, Chapter, User
+- SC-03: Reader, ReaderUI, ReaderService, AccessService, Book, User 
+- SC-04: Reader, ReaderUI, ReaderService, AccessService, Book
+
 
 ### Критерії приняття
 - Для кожного сценарію UC Read a book створено свою sequence діаграму у вигляді тексті + відрендереного зображення
