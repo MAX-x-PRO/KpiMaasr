@@ -1,0 +1,40 @@
+sequenceDiagram
+    actor Reader
+    participant UI as ReaderUI
+    participant Service as ReaderService
+    participant Access as AccessService
+    participant Book
+    participant User
+
+    Reader->>UI: openBook(bookId)
+    activate UI
+
+    UI->>Service: openBook(bookId)
+    activate Service
+
+    Service->>Book: getBookData(bookId)
+    activate Book
+    Book-->>Service: bookData
+    deactivate Book
+
+    Service->>Access: checkBookAccess(bookData, userId)
+    activate Access
+
+    Access->>User: getUserSubscription(userId)
+    activate User
+    User-->>Access: subscriptionData
+    deactivate User
+
+    Access-->>Service: errorData
+    deactivate Access
+
+    Service->>Access: getSubscriptionOffer(errorData)
+    activate Access
+    Access-->>Service: subscriptionOffer
+    deactivate Access
+
+    Service-->>UI: subscriptionOffer
+    deactivate Service
+
+    UI-->>Reader: renderSubscriptionOffer(errorData)
+    deactivate UI

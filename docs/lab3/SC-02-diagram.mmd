@@ -1,0 +1,58 @@
+sequenceDiagram
+    actor PremiumUser
+    participant UI as ReaderUI
+    participant Service as ReaderService
+    participant Access as AccessService
+    participant Book
+    participant User
+    participant Chapter
+
+    PremiumUser->>UI: openBook(bookId)
+    activate UI
+
+    UI->>Service: openBook(bookId)
+    activate Service
+
+    Service->>Book: getBookData(bookId)
+    activate Book
+    Book-->>Service: bookData
+    deactivate Book
+
+    Service->>Access: checkBookAccess(bookData, userId)
+    activate Access
+
+    Access->>User: getUserSubscription(userId)
+    activate User
+    User-->>Access: subscriptionData
+    deactivate User
+
+    Access-->>Service: accessGranted
+    deactivate Access
+
+    Service->>Chapter: getChaptersById(bookId)
+    activate Chapter
+    Chapter-->>Service: chaptersList
+    deactivate Chapter
+
+    Service-->>UI: chaptersList
+    deactivate Service
+
+    UI-->>PremiumUser: renderChapterList(chapterList)
+    deactivate UI
+
+    PremiumUser->>UI: selectChapter(chapterId)
+    activate UI
+
+    UI->>Service: getChapterText(chapterId)
+    activate Service
+
+    Service->>Chapter: getChapterTextById(chapterId)
+    activate Chapter
+    Chapter-->>Service: chapterText
+    deactivate Chapter
+
+    Service-->>UI: chapterText
+    deactivate Service
+
+    UI-->>PremiumUser: renderChapterText(chapterText)
+    deactivate UI

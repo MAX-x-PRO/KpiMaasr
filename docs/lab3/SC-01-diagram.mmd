@@ -13,10 +13,10 @@ sequenceDiagram
 
     Service->>Book: getBookData(bookId)
     activate Book
-    Book-->>Service: bookData (status = "published")
+    Book-->>Service: bookData
     deactivate Book
 
-    Service->>Chapter: - getChaptersById(bookId)
+    Service->>Chapter: getChaptersById(bookId)
     activate Chapter
     Chapter-->>Service: chaptersList
     deactivate Chapter

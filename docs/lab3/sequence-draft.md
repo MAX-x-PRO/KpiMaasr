@@ -33,6 +33,7 @@ SC-04: Відкрити книгу за прямим посиланням (UI) -
 Потрібні дії та *сутності(\*)*(SC-01):
 - openBook(bookId)
 - getBookData(bookId)
+- *bookData\** -> до ReaderService
 - getChaptersById(bookId)
 - *chaptersList\** -> до ReaderUI
 - renderChapterList(chapterList)
@@ -41,3 +42,23 @@ SC-04: Відкрити книгу за прямим посиланням (UI) -
 - getChapterTextById(chapterId)
 - *chapterText\** -> до ReaderUI
 - renderChapterText(chapterText)
+
+Невистачаючі дії та сутності(SC-02):
+- checkBookAccess(bookData, userId)
+- getUserSubscription(userId)
+- *subscriptionData\** -> до AccessSevrice
+- *accessGranted\** -> до ReaderService
+
+Невистачаючі дії та сутності(SC-03):
+- *errorData\** -> ReaderService
+- getSubsubscriptionOffer(errorData)
+- *subscriptionOffer\** -> ReaderUI
+- renderSubsubscriptionOffer(errorData)
+
+Невистачаючі дії та сутності(SC-04):
+openBookByLink(bookUrl)
+getUserById(userId)
+checkBookAuthorship(bookData, userId)
+*userData\** -> AccessService
+*unavaibleBookErrorData\** -> ReaderUI
+renderAccessError(unavaibleBookErrorData)
