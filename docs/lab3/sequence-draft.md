@@ -56,9 +56,16 @@ SC-04: Відкрити книгу за прямим посиланням (UI) -
 - renderSubsubscriptionOffer(errorData)
 
 Невистачаючі дії та сутності(SC-04):
-openBookByLink(bookUrl)
-getUserById(userId)
-checkBookAuthorship(bookData, userId)
-*userData\** -> AccessService
-*unavaibleBookErrorData\** -> ReaderUI
-renderAccessError(unavaibleBookErrorData)
+- openBookByLink(bookUrl)
+- getUserById(userId)
+- checkBookAuthorship(bookData, userId)
+- *userData\** -> AccessService
+- *unavaibleBookErrorData\** -> ReaderUI
+- renderAccessError(unavaibleBookErrorData)
+
+Окремі блоки:
+- SC-01: opt [bookdata.status = "published"] - огортає GetChaptersById(bookId) та отримання chaptersList у ReaderService, перевіряючи, чи книга вже опублікована, чи ні та чи є вона преміальною
+loop [для кожної глави в chaptersList] - всередині RenderUi для побудови елементів змісту в renderChaptersList(chaptersList)
+- SC-02: alt [bookData.status == "prem_puplished" && subscriptionData.sub_type == "prem"] - AccessService після отримання subscriptionData повертає або accessGranted, або (в else) відмову
+- SC-03: alt [userId != null] - AccessService робить запит getUserSubscription(userId) до  User, отримує sub_type = "basic" і повертає помилку; else [userId == null] запит пропускається і оодразу повертається помилка
+- SC-04: alt [userId != null] - AccessService викликає getUserById(userId) у User, отримує *userData* і перевіряє userData.id != bookData.authorId; else [userId == null] - перевірка авторства одразу повертає помилку не звертаючись до юзера
