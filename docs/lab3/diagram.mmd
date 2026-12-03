@@ -1,0 +1,45 @@
+sequenceDiagram
+    actor Reader
+    participant UI as ReaderUI
+    participant Service as ReaderService
+    participant Book
+    participant Chapter
+
+    Reader->>UI: openBook(bookId)
+    activate UI
+
+    UI->>Service: openBook(bookId)
+    activate Service
+
+    Service->>Book: getBookData(bookId)
+    activate Book
+    Book-->>Service: bookData (status = "published")
+    deactivate Book
+
+    Service->>Chapter: - getChaptersById(bookId)
+    activate Chapter
+    Chapter-->>Service: chaptersList
+    deactivate Chapter
+
+    Service-->>UI: chaptersList
+    deactivate Service
+
+    UI-->>Reader: renderChapterList(chapterList)
+    deactivate UI
+
+    Reader->>UI: selectChapter(chapterId)
+    activate UI
+
+    UI->>Service: getChapterText(chapterId)
+    activate Service
+
+    Service->>Chapter: getChapterTextById(chapterId)
+    activate Chapter
+    Chapter-->>Service: chapterText
+    deactivate Chapter
+
+    Service-->>UI: chapterText
+    deactivate Service
+
+    UI-->>Reader: renderChapterText(chapterText)
+    deactivate UI

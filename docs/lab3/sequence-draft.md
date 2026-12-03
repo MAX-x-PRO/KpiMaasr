@@ -30,3 +30,14 @@ SC-03: Відкрити книгу (через UI) -> запит на отрим
 
 SC-04: Відкрити книгу за прямим посиланням (UI) -> запит на отримання даних про книгу -> запит на перевірку авторства -> запит на отримання даних про користувача -> відмова в доступі -> повернення помилки -> рендер помилки (UI)
 
+Потрібні дії та *сутності(\*)*(SC-01):
+- openBook(bookId)
+- getBookData(bookId)
+- getChaptersById(bookId)
+- *chaptersList\** -> до ReaderUI
+- renderChapterList(chapterList)
+- selectChapter(chapterId)
+- getChapterText(chapterId)
+- getChapterTextById(chapterId)
+- *chapterText\** -> до ReaderUI
+- renderChapterText(chapterText)
