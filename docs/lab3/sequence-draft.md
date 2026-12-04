@@ -65,8 +65,24 @@ SC-04: Відкрити книгу за прямим посиланням (UI) -
 - renderAccessError(unavaibleBookErrorData)
 
 Окремі блоки:
-- SC-01: opt [bookdata.status = "published"] - огортає GetChaptersById(bookId) та отримання chaptersList у ReaderService, перевіряючи, чи книга вже опублікована, чи ні та чи є вона преміальною
-loop [для кожної глави в chaptersList] - всередині RenderUi для побудови елементів змісту в renderChaptersList(chaptersList)
-- SC-02: alt [bookData.status == "prem_puplished" && subscriptionData.sub_type == "prem"] - AccessService після отримання subscriptionData повертає або accessGranted, або (в else) відмову
-- SC-03: alt [userId != null] - AccessService робить запит getUserSubscription(userId) до  User, отримує sub_type = "basic" і повертає помилку; else [userId == null] запит пропускається і оодразу повертається помилка
-- SC-04: alt [userId != null] - AccessService викликає getUserById(userId) у User, отримує *userData* і перевіряє userData.id != bookData.authorId; else [userId == null] - перевірка авторства одразу повертає помилку не звертаючись до юзера
+
+SC-01: 
+- alt [bookData,status == "published"] - ReaderService -> getChaptersByid(bookId) -> (return)chaptersList; else [bookData.status != "published"] -> (return)unavaibleBookError 
+- alt [chaptersList != null] - ReaderUI -> (return)renderChaptersList(chaptersList); else [chaptersList == null] -> (return)renderAccessError(unavaibleBookErrorData)
+- loop [для кожної глави в chaptersList] - RenderUi -> renderChapterItem(chaptersList)
+
+SC-02: 
+- alt [bookData.status == "prem_puplished" && subscriptionData.sub_type == "prem"] - AccessService -> (return)accessGranted; else -> (return)errorData
+- alt [accessGranted] - ReaderService -> getChaptersById(bookId) -> (return)chaptersList; else [errorData != null] -> (return)errorData
+- alt [chaptersList != null] - ReaderUI -> (return)renderChaptersList(chaptersList); else [chaptersList == null] -> (return)renderAccessError(unavaibleBookErrorData)
+- loop [для кожної глави в chaptersList] - RenderUi -> renderChapterItem(chaptersList)
+
+SC-03: 
+- alt [userId != null] - AccessService -> getUserSubscription(userId) -> (return)subscriptionData -> [subscriptionData.sub_type == "basic"] -> (return)errorData; else [userId == null] -> (return)errorData
+- opt [errorData != null] - ReaderService -> getSubscriptionOffer(errorData) -> (return)subscriptionOffer
+- par: [Відображення відмови та пропозиції] - ReaderUI -> (return)renderAccessError(errorData); and -> (return)renderSubscriptionOffer(subscriptionOffer)
+
+SC-04: 
+- opt [bookData.status == "draft" || bookData.status == "archived"] - ReaderService -> checkBookAuthorship(bookData, userId)
+- alt [userId != null] - AccessService -> getUserById(userId) -> (return)userData -> [userData.id != bookData.authorId] (return)errorData; else [userId == null] -> (return)errorData
+- opt [errorData != null] - ReaderService -> (return)unavaibleBookErrorData

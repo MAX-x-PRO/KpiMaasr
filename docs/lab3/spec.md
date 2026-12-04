@@ -51,7 +51,7 @@ Entitys
 ### Розподіл:
 
 - SC-01: Reader, ReaderUI, ReaderService, Book, Chapter
-- SC-02: Reader, ReaderUI, ReaderService, AccessService, Book, Chapter, User
+- SC-02: PremiumUser, ReaderUI, ReaderService, AccessService, Book, Chapter, User
 - SC-03: Reader, ReaderUI, ReaderService, AccessService, Book, User 
 - SC-04: Reader, ReaderUI, ReaderService, AccessService, Book
 
