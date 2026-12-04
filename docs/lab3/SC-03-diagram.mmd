@@ -32,13 +32,19 @@ sequenceDiagram
     end
     deactivate Access
 
-    Service->>Access: getSubscriptionOffer(errorData)
-    activate Access
-    Access-->>Service: subscriptionOffer
-    deactivate Access
+    opt errorData != null
+        Service->>Access: getSubscriptionOffer(errorData)
+        activate Access
+        Access-->>Service: subscriptionOffer
+        deactivate Access
+    end
 
     Service-->>UI: subscriptionOffer
     deactivate Service
 
-    UI-->>Reader: renderSubscriptionOffer(subscriptionOffer)
+    par Відображення відмови та пропозиції
+        UI-->>Reader: renderAccessError(errorData)
+    and
+        UI-->>Reader: renderSubscriptionOffer(subscriptionOffer)
+    end
     deactivate UI

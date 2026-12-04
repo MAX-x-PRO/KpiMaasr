@@ -18,21 +18,25 @@ sequenceDiagram
     Book-->>Service: bookData
     deactivate Book
 
-    Service->>Access: checkBookAuthorship(bookData, userId)
-    activate Access
+    opt bookData.status == "draft" || bookData.status == "archived"
+        Service->>Access: checkBookAuthorship(bookData, userId)
+        activate Access
 
-    alt userId != null
-        Access->>User: getUserById(userId)
-        activate User
-        User-->>Access: userData
-        deactivate User
-        Access-->>Service: errorData
-    else userId == null
-        Access-->>Service: errorData
+        alt userId != null
+            Access->>User: getUserById(userId)
+            activate User
+            User-->>Access: userData
+            deactivate User
+            Access-->>Service: errorData
+        else userId == null
+            Access-->>Service: errorData
+        end
+        deactivate Access
     end
-    deactivate Access
 
-    Service-->>UI: unavailableBookErrorData
+    opt errorData != null
+        Service-->>UI: unavailableBookErrorData
+    end
     deactivate Service
 
     UI-->>Reader: renderAccessError(unavailableBookErrorData)

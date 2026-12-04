@@ -17,21 +17,25 @@ sequenceDiagram
     Book-->>Service: bookData
     deactivate Book
 
-    opt bookData.status == "published"
+    alt bookData.status == "published"
         Service->>Chapter: getChaptersById(bookId)
         activate Chapter
         Chapter-->>Service: chaptersList
         deactivate Chapter
+        Service-->>UI: chaptersList
+    else bookData.status != "published"
+        Service-->>UI: unavailableBookErrorData
     end
-
-    Service-->>UI: chaptersList
     deactivate Service
 
-    loop Для кожної глави в chaptersList
-        UI->>UI: renderChapterItem(chapter)
+    alt chaptersList != null
+        loop Для кожної глави в chaptersList
+            UI->>UI: renderChapterItem(chapter)
+        end
+        UI-->>Reader: renderChapterList(chaptersList)
+    else
+        UI-->>Reader: renderAccessError(unavailableBookErrorData)
     end
-
-    UI-->>Reader: renderChapterList(chaptersList)
     deactivate UI
 
     Reader->>UI: selectChapter(chapterId)

@@ -34,15 +34,25 @@ sequenceDiagram
     end
     deactivate Access
 
-    Service->>Chapter: getChaptersById(bookId)
-    activate Chapter
-    Chapter-->>Service: chaptersList
-    deactivate Chapter
-
-    Service-->>UI: chaptersList
+    alt accessGranted
+        Service->>Chapter: getChaptersById(bookId)
+        activate Chapter
+        Chapter-->>Service: chaptersList
+        deactivate Chapter
+        Service-->>UI: chaptersList
+    else errorData != null
+        Service-->>UI: errorData
+    end
     deactivate Service
 
-    UI-->>PremiumUser: renderChapterList(chaptersList)
+    alt chaptersList != null
+        loop Для кожної глави в chaptersList
+            UI->>UI: renderChapterItem(chapter)
+        end
+        UI-->>PremiumUser: renderChapterList(chaptersList)
+    else
+        UI-->>PremiumUser: renderSubscriptionOffer(errorData)
+    end
     deactivate UI
 
     PremiumUser->>UI: selectChapter(chapterId)
