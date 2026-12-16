@@ -29,7 +29,7 @@ sequenceDiagram
     deactivate Service
 
     alt chaptersList != null
-        loop Для кожної глави в chaptersList
+        loop For every cahpter in chaptersList
             UI->>UI: renderChapterItem(chapter)
         end
         UI-->>Reader: renderChapterList(chaptersList)

@@ -42,9 +42,7 @@ sequenceDiagram
     Service-->>UI: subscriptionOffer
     deactivate Service
 
-    par Відображення відмови та пропозиції
-        UI-->>Reader: renderAccessError(errorData)
-    and
-        UI-->>Reader: renderSubscriptionOffer(subscriptionOffer)
-    end
+    UI-->>Reader: renderAccessError(errorData)
+    UI-->>Reader: renderSubscriptionOffer(subscriptionOffer)
+
     deactivate UI
