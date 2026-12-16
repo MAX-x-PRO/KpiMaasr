@@ -1,0 +1,56 @@
+sequenceDiagram
+    autonumber
+    actor Reader
+    participant UI as ReaderUI
+    participant Service as ReaderService
+    participant Book
+    participant Chapter
+
+    Reader->>UI: openBook(bookId)
+    activate UI
+
+    UI->>Service: openBook(bookId)
+    activate Service
+
+    Service->>Book: getBookData(bookId)
+    activate Book
+    Book-->>Service: bookData
+    deactivate Book
+
+    alt bookData.status == "published"
+        Service->>Chapter: getChaptersById(bookId)
+        activate Chapter
+        Chapter-->>Service: chaptersList
+        deactivate Chapter
+        Service-->>UI: chaptersList
+    else bookData.status != "published"
+        Service-->>UI: unavailableBookErrorData
+    end
+    deactivate Service
+
+    alt chaptersList != null
+        loop For every cahpter in chaptersList
+            UI->>UI: renderChapterItem(chapter)
+        end
+        UI-->>Reader: renderChapterList(chaptersList)
+    else
+        UI-->>Reader: renderAccessError(unavailableBookErrorData)
+    end
+    deactivate UI
+
+    Reader->>UI: selectChapter(chapterId)
+    activate UI
+
+    UI->>Service: getChapterText(chapterId)
+    activate Service
+
+    Service->>Chapter: getChapterTextById(chapterId)
+    activate Chapter
+    Chapter-->>Service: chapterText
+    deactivate Chapter
+
+    Service-->>UI: chapterText
+    deactivate Service
+
+    UI-->>Reader: renderChapterText(chapterText)
+    deactivate UI
