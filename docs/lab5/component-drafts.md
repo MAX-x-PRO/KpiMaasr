@@ -1,3 +1,8 @@
+## Актори
+
+User (anonymous, authorized, premium), author, moderator
+
+
 ## Компоненти:
 
 ### Зовнішні:
@@ -21,6 +26,15 @@
 - ShelfService - полиці
 - CommunityService - коментарі, рецензії
 - ModerationService - модерація коментарів/книг
+
+### Data-access:
+- BookRepository (Book, BookMetadata, User—Book)
+- ChapterRepository (Chapter)
+- UserRepository (User)
+- GenreRepository (Genre)
+- ShelfRepository (Shelf, Shelf—Book)
+- ReviewRepository (Review)
+- CommentRepository (Comment)
 
 ### База даних:
 **LibraryDB**: User, Book, BookMetadata, Chapter, Genre, Shelf, Review, Comment
