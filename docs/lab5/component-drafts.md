@@ -11,14 +11,19 @@ User (anonymous, authorized, premium), author, moderator
 - OAuth
 - Email service
 
-### Внутрішні
+### UI layer
+- ReaderUI
+- AccountUI
+- CommunityUI
+- AuthoringModUI
 
+### API layer
 - ReaderAPI - читання, вибір книг
 - AccountAPI - все про акаунт і підписку
 - AuthoringModAPI - авторизація та модерація
 - ComunityAPI - полиці, коментарі, все, що пов'язано з комьюніті
 
-#### Services:
+### Services layer:
 - ReaderService - читати книгу
 - AccessService - сервіс перевірки доступів до книг
 - AccountService - редагування профілів
@@ -38,3 +43,13 @@ User (anonymous, authorized, premium), author, moderator
 
 ### База даних:
 **LibraryDB**: User, Book, BookMetadata, Chapter, Genre, Shelf, Review, Comment
+
+### Інтерфейси:
+
+- UI: IReaderAPI, IAccountAPI, ICommunityAPI, IAuthoringModAPI
+- Webhook: Subscription Service -> ISubscriptionWebhook
+- API: IReaderService, ICatalogService, IAuthService, IAccountService, ISubscriptionManager, IShelfService, ICommunityService, IAuthoringService, IModerationService
+- Services: IAccessControl, ISubscriptionGateway, INotificationGateway
+- Services -> repos: IBookRepository, IChapterRepository, IUserRepository, IGenreRepository, IShelfRepository, IReviewRepository, ICommentRepository, IBookmarkRepository
+- Repositories: IDbConnection
+- External APIs: IOAuthProvider, ISubscriptionExternalAPI, INotificationExternalAPI
