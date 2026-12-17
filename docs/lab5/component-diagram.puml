@@ -1,0 +1,292 @@
+@startuml
+title Online Library System - Component Diagram
+
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 45
+top to bottom direction
+
+actor "User\n(Anonymous / Authorized /\nPremium)" as User
+actor "Author" as Author
+actor "Moderator" as Moderator
+
+User <|-- Author
+User <|-- Moderator
+
+component "Google OAuth 2.0" <<external system>> as GoogleOAuth
+component "Email / SMS Gateway" <<external system>> as EmailSMSGateway
+component "Subscription Service" <<external system>> as SubscriptionService
+
+GoogleOAuth -[hidden]down- EmailSMSGateway
+EmailSMSGateway -[hidden]down- SubscriptionService
+
+interface "IOAuthProvider" as IOAuth
+interface "INotificationExternalAPI" as INotifExtAPI
+interface "ISubscriptionWebhook" as ISubWebhook
+interface "ISubscriptionExternalAPI" as ISubExtAPI
+
+component "Online Library System" <<system>> as SystemBoundary {
+
+  portin pAccountUI
+  portin pReaderUI
+  portin pAuthoringModUI
+  portin pCommunityUI
+
+  port pOAuthOut
+  port pNotifOut
+  port pSubWebhookIn
+  port pSubAPIOut
+
+  package "Account & Subscription" as SliceAccount {
+    component "AccountUI" <<web module>> as AccountUI
+    component "AccountAPI" <<REST controller>> as AccountAPI
+    component "SubscriptionCallbackAPI" <<webhook controller>> as SubCallbackAPI
+    component "AuthService" <<service>> as AuthService
+    component "AccountService" <<service>> as AccountService
+    component "SubscriptionManager" <<service>> as SubManager
+    component "NotificationAdapter" <<integration adapter>> as NotifAdapter
+    component "SubscriptionAdapter" <<integration adapter>> as SubAdapter
+    component "UserRepository" <<repository>> as UserRepo
+
+    interface "IAccountAPI" as IAccountAPI
+    interface "IAuthService" as IAuthService
+    interface "IAccountService" as IAccountService
+    interface "ISubscriptionManager" as ISubManager
+    interface "INotificationGateway" as INotifGateway
+    interface "ISubscriptionGateway" as ISubGateway
+    interface "IUserRepository" as IUserRepo
+
+    AccountUI -[hidden]down- AccountAPI
+    AccountAPI -[hidden]down- AuthService
+    AuthService -[hidden]down- AccountService
+    AccountService -[hidden]down- SubManager
+    SubManager -[hidden]down- UserRepo
+
+    NotifAdapter -[hidden]down- SubCallbackAPI
+    SubCallbackAPI -[hidden]down- SubAdapter
+    NotifAdapter -[hidden]right- AccountService
+    SubCallbackAPI -[hidden]right- SubManager
+    SubAdapter -[hidden]right- UserRepo
+  }
+
+  package "Discovery & Reading" as SliceReading {
+    component "ReaderUI" <<web module>> as ReaderUI
+    component "ReaderAPI" <<REST controller>> as ReaderAPI
+    component "ReaderService" <<service>> as ReaderService
+    component "CatalogService" <<service>> as CatalogService
+    component "AccessService" <<service>> as AccessService
+    component "BookRepository" <<repository>> as BookRepo
+    component "ChapterRepository" <<repository>> as ChapterRepo
+    component "GenreRepository" <<repository>> as GenreRepo
+    component "BookmarkRepository" <<repository>> as BookmarkRepo
+
+    interface "IReaderAPI" as IReaderAPI
+    interface "IReaderService" as IReaderService
+    interface "ICatalogService" as ICatalogService
+    interface "IAccessControl" as IAccessControl
+    interface "IBookRepository" as IBookRepo
+    interface "IChapterRepository" as IChapterRepo
+    interface "IGenreRepository" as IGenreRepo
+    interface "IBookmarkRepository" as IBookmarkRepo
+
+    ReaderUI -[hidden]down- ReaderAPI
+    ReaderAPI -[hidden]down- ReaderService
+    ReaderAPI -[hidden]down- CatalogService
+    ReaderService -[hidden]right- CatalogService
+    ReaderService -[hidden]down- AccessService
+    CatalogService -[hidden]down- AccessService
+    AccessService -[hidden]down- BookRepo
+    AccessService -[hidden]down- ChapterRepo
+    BookRepo -[hidden]right- ChapterRepo
+    BookRepo -[hidden]down- GenreRepo
+    ChapterRepo -[hidden]down- BookmarkRepo
+    GenreRepo -[hidden]right- BookmarkRepo
+  }
+
+  package "Authoring & Moderation" as SliceAuthoring {
+    component "AuthoringModUI" <<web module>> as AuthoringModUI
+    component "AuthoringModAPI" <<REST controller>> as AuthoringModAPI
+    component "AuthoringService" <<service>> as AuthoringService
+    component "ModerationService" <<service>> as ModerationService
+
+    interface "IAuthoringModAPI" as IAuthoringModAPI
+    interface "IAuthoringService" as IAuthoringService
+    interface "IModerationService" as IModerationService
+
+    AuthoringModUI -[hidden]down- AuthoringModAPI
+    AuthoringModAPI -[hidden]down- AuthoringService
+    AuthoringService -[hidden]down- ModerationService
+  }
+
+  package "Shelves & Community" as SliceCommunity {
+    component "CommunityUI" <<web module>> as CommunityUI
+    component "CommunityAPI" <<REST controller>> as CommunityAPI
+    component "ShelfService" <<service>> as ShelfService
+    component "CommunityService" <<service>> as CommunityService
+    component "ShelfRepository" <<repository>> as ShelfRepo
+    component "ReviewRepository" <<repository>> as ReviewRepo
+    component "CommentRepository" <<repository>> as CommentRepo
+
+    interface "ICommunityAPI" as ICommunityAPI
+    interface "IShelfService" as IShelfService
+    interface "ICommunityService" as ICommunityService
+    interface "IShelfRepository" as IShelfRepo
+    interface "IReviewRepository" as IReviewRepo
+    interface "ICommentRepository" as ICommentRepo
+
+    CommunityUI -[hidden]down- CommunityAPI
+    CommunityAPI -[hidden]down- ShelfService
+    CommunityAPI -[hidden]down- CommunityService
+    ShelfService -[hidden]right- CommunityService
+    ShelfService -[hidden]down- ShelfRepo
+    CommunityService -[hidden]down- ReviewRepo
+    ShelfRepo -[hidden]right- ReviewRepo
+    ReviewRepo -[hidden]down- CommentRepo
+  }
+
+  database "OnlineLibraryDB\n(User, Book, BookMetadata, Chapter,\nGenre, Shelf, Review, Comment,\nBookmark, ReviewVote)" as DB
+  interface "IDbConnection" as IDbConn
+}
+
+pAccountUI -[hidden]right- pReaderUI
+pReaderUI -[hidden]right- pAuthoringModUI
+pAuthoringModUI -[hidden]right- pCommunityUI
+
+AccountUI -[hidden]right- ReaderUI
+ReaderUI -[hidden]right- AuthoringModUI
+AuthoringModUI -[hidden]right- CommunityUI
+
+SubManager -[hidden]right- ReaderService
+ReaderService -[hidden]right- AuthoringService
+AuthoringService -[hidden]right- CommunityService
+
+UserRepo -[hidden]right- BookRepo
+BookRepo -[hidden]right- ShelfRepo
+
+pOAuthOut -[hidden]down- pNotifOut
+pNotifOut -[hidden]down- pSubWebhookIn
+pSubWebhookIn -[hidden]down- pSubAPIOut
+
+User -down-> pAccountUI : HTTPS
+User -down-> pReaderUI : HTTPS
+User -down-> pCommunityUI : HTTPS
+Author -down-> pAuthoringModUI : HTTPS
+Moderator -down-> pAuthoringModUI : HTTPS
+
+pAccountUI -down-> AccountUI
+pReaderUI -down-> ReaderUI
+pAuthoringModUI -down-> AuthoringModUI
+pCommunityUI -down-> CommunityUI
+
+GoogleOAuth -right- IOAuth
+pOAuthOut -left-( IOAuth
+AuthService -left-> pOAuthOut
+
+EmailSMSGateway -right- INotifExtAPI
+pNotifOut -left-( INotifExtAPI
+NotifAdapter -left-> pNotifOut
+
+SubscriptionService -right-( ISubWebhook
+pSubWebhookIn -left- ISubWebhook
+pSubWebhookIn -right-> SubCallbackAPI
+
+SubscriptionService -right- ISubExtAPI
+pSubAPIOut -left-( ISubExtAPI
+SubAdapter -left-> pSubAPIOut
+
+AccountAPI -up- IAccountAPI
+AccountUI -down-( IAccountAPI
+
+AuthService -up- IAuthService
+AccountService -up- IAccountService
+SubManager -up- ISubManager
+NotifAdapter -up- INotifGateway
+SubAdapter -up- ISubGateway
+UserRepo -up- IUserRepo
+
+AccountAPI -down-( IAuthService
+AccountAPI -down-( IAccountService
+AccountAPI -down-( ISubManager
+SubCallbackAPI -right-( ISubManager
+AccountService -left-( INotifGateway
+SubManager -down-( ISubGateway
+
+AuthService -down-( IUserRepo
+AccountService -down-( IUserRepo
+SubManager -down-( IUserRepo
+
+ReaderAPI -up- IReaderAPI
+ReaderUI -down-( IReaderAPI
+
+ReaderService -up- IReaderService
+CatalogService -up- ICatalogService
+AccessService -up- IAccessControl
+BookRepo -up- IBookRepo
+ChapterRepo -up- IChapterRepo
+GenreRepo -up- IGenreRepo
+BookmarkRepo -up- IBookmarkRepo
+
+ReaderAPI -down-( IReaderService
+ReaderAPI -down-( ICatalogService
+ReaderService -down-( IAccessControl
+
+ReaderService -down-( IBookRepo
+ReaderService -down-( IChapterRepo
+ReaderService -down-( IBookmarkRepo
+CatalogService -down-( IBookRepo
+CatalogService -down-( IGenreRepo
+
+AuthoringModAPI -up- IAuthoringModAPI
+AuthoringModUI -down-( IAuthoringModAPI
+
+AuthoringService -up- IAuthoringService
+ModerationService -up- IModerationService
+
+AuthoringModAPI -down-( IAuthoringService
+AuthoringModAPI -down-( IModerationService
+
+CommunityAPI -up- ICommunityAPI
+CommunityUI -down-( ICommunityAPI
+
+ShelfService -up- IShelfService
+CommunityService -up- ICommunityService
+ShelfRepo -up- IShelfRepo
+ReviewRepo -up- IReviewRepo
+CommentRepo -up- ICommentRepo
+
+CommunityAPI -down-( IShelfService
+CommunityAPI -down-( ICommunityService
+ShelfService -down-( IShelfRepo
+CommunityService -down-( IReviewRepo
+CommunityService -down-( ICommentRepo
+
+ReaderAPI -left-( IAuthService
+ReaderService -left-( IAuthService
+ReaderService -left-( ISubManager
+AccessService -left-( IUserRepo
+
+AuthoringModAPI -( IAuthService
+AuthoringModAPI -left-( ICatalogService
+AuthoringService -left-( IBookRepo
+AuthoringService -left-( IChapterRepo
+AuthoringService -left-( IGenreRepo
+ModerationService -left-( IBookRepo
+ModerationService -right-( IReviewRepo
+ModerationService -right-( ICommentRepo
+
+CommunityAPI -( IAuthService
+ShelfService -( IBookRepo
+CommunityService -( IBookRepo
+
+DB -up- IDbConn
+UserRepo -down-( IDbConn
+BookRepo -down-( IDbConn
+ChapterRepo -down-( IDbConn
+GenreRepo -down-( IDbConn
+BookmarkRepo -down-( IDbConn
+ShelfRepo -down-( IDbConn
+ReviewRepo -down-( IDbConn
+CommentRepo -down-( IDbConn
+
+@enduml
