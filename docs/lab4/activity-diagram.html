@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Read a book — Activity Diagram</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-text: #1d4ed8;
+
+      --lane-a: #f8fafc;
+      --lane-b: #f1f5f9;
+      --lane-head-bg: #e2e8f0;
+      --lane-head-text: #0f172a;
+      --lane-border: #cbd5e1;
+
+      --action-fill: #ffffff;
+      --action-stroke: #475569;
+      --send-fill: #eff6ff;
+      --send-stroke: #2563eb;
+      --recv-fill: #ecfeff;
+      --recv-stroke: #0891b2;
+      --dec-fill: #fefce8;
+      --dec-stroke: #ca8a04;
+      --merge-fill: #ffffff;
+      --merge-stroke: #475569;
+      --fork-fill: #0f172a;
+      --edge-color: #475569;
+      --edge-label-bg: #ffffff;
+      --edge-label-text: #334155;
+      --stop-ring: #0f172a;
+      --stop-fill: #dc2626;
+      --start-fill: #0f172a;
+
+      --phase-1: rgba(59, 130, 246, 0.04);
+      --phase-2: rgba(234, 179, 8, 0.045);
+      --phase-3: rgba(168, 85, 247, 0.04);
+      --phase-4: rgba(16, 185, 129, 0.045);
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --accent-text: #93c5fd;
+
+      --lane-a: #0f172a;
+      --lane-b: #111827;
+      --lane-head-bg: #1e293b;
+      --lane-head-text: #f1f5f9;
+      --lane-border: #334155;
+
+      --action-fill: #1e293b;
+      --action-stroke: #94a3b8;
+      --send-fill: #172554;
+      --send-stroke: #60a5fa;
+      --recv-fill: #083344;
+      --recv-stroke: #22d3ee;
+      --dec-fill: #422006;
+      --dec-stroke: #facc15;
+      --merge-fill: #0f172a;
+      --merge-stroke: #94a3b8;
+      --fork-fill: #f8fafc;
+      --edge-color: #94a3b8;
+      --edge-label-bg: #0f172a;
+      --edge-label-text: #e2e8f0;
+      --stop-ring: #f8fafc;
+      --stop-fill: #ef4444;
+      --start-fill: #f8fafc;
+
+      --phase-1: rgba(59, 130, 246, 0.06);
+      --phase-2: rgba(234, 179, 8, 0.05);
+      --phase-3: rgba(168, 85, 247, 0.06);
+      --phase-4: rgba(16, 185, 129, 0.06);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { filter: brightness(0.95); color: #fff; }
+    .btn.icon-btn { padding: 5px 8px; min-width: 28px; justify-content: center; font-weight: 700; }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .zoom-group .btn { border: none; border-radius: 0; }
+    .zoom-val {
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 46px;
+      text-align: center;
+      color: var(--text);
+      padding: 0 4px;
+    }
+
+    /* Second bar: search, phases, scenarios */
+    .filterbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 25;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .search-input {
+      width: 200px;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-count { font-size: 11px; color: var(--text-soft); white-space: nowrap; }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-right: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent-text); }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Main workspace */
+    .workspace {
+      position: relative;
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .canvas-scroller {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      cursor: grab;
+      background: var(--bg);
+    }
+    .canvas-scroller.dragging { cursor: grabbing; user-select: none; }
+
+    /* Sticky swimlane header */
+    .sticky-lanes {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      pointer-events: none;
+      transform-origin: top left;
+    }
+
+    .diagram-stage {
+      position: relative;
+      transform-origin: top left;
+      padding-bottom: 48px;
+    }
+
+    svg#diagram {
+      display: block;
+      user-select: none;
+    }
+
+    /* SVG styles */
+    .node-group { cursor: pointer; transition: opacity 0.2s ease, filter 0.2s ease; }
+    .node-group:hover .shape-outline { stroke-width: 2.2; }
+    .node-group.selected .shape-outline { stroke: #f97316 !important; stroke-width: 3 !important; }
+    .node-group.search-hit .shape-outline { stroke: #a855f7 !important; stroke-width: 3 !important; }
+    .dimmed { opacity: 0.14 !important; }
+
+    .edge-group { transition: opacity 0.2s ease; }
+    .edge-path {
+      fill: none;
+      stroke: var(--edge-color);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .edge-group.highlighted .edge-path {
+      stroke: #2563eb;
+      stroke-width: 2.5;
+    }
+    [data-theme="dark"] .edge-group.highlighted .edge-path {
+      stroke: #60a5fa;
+    }
+    .edge-label-bg {
+      fill: var(--edge-label-bg);
+      stroke: var(--border);
+      stroke-width: 0.8;
+    }
+    .edge-label-text {
+      fill: var(--edge-label-text);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .node-text {
+      fill: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+    .node-text.dec {
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* Inspector drawer */
+    .drawer {
+      width: 320px;
+      max-width: 90vw;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      z-index: 20;
+      transform: translateX(0);
+      transition: transform 0.2s ease, width 0.2s ease;
+    }
+    .drawer.closed {
+      display: none;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .drawer-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .meta-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+    .meta-value {
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      padding: 7px 10px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .link-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .link-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .link-branch { font-size: 10.5px; font-weight: 700; color: var(--accent-text); }
+
+    /* Legend strip */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      z-index: 20;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 780px;
+      max-width: 100%;
+      max-height: 85vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .modal-body {
+      padding: 14px 16px;
+      overflow: auto;
+      background: var(--surface-2);
+    }
+    .modal-body pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .brand h1 { font-size: 14px; }
+      .search-input { width: 150px; }
+      .drawer { position: fixed; right: 0; top: 0; bottom: 0; height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Read a book — Activity Diagram</h1>
+        <span class="stats-pill" id="statsPill">5 доріжок · 19 рішень · 2 fork/join · 1 while · 11 stop</span>
+      </div>
+      <div class="controls">
+        <div class="zoom-group" title="Масштаб">
+          <button class="btn icon-btn" id="zoomOutBtn" title="Зменшити">−</button>
+          <span class="zoom-val" id="zoomVal">100%</span>
+          <button class="btn icon-btn" id="zoomInBtn" title="Збільшити">+</button>
+        </div>
+        <button class="btn" id="fitWidthBtn" title="Вписати по ширині екрана">По ширині</button>
+        <button class="btn" id="zoomResetBtn" title="Скинути масштаб на 100%">100%</button>
+        <button class="btn" id="themeBtn" title="Перемкнути світлу/темну тему">Темна тема</button>
+        <button class="btn" id="pumlBtn" title="Показати точний вихідний код PlantUML">PlantUML код</button>
+        <button class="btn" id="exportSvgBtn" title="Завантажити діаграму у форматі SVG">Завантажити SVG</button>
+        <button class="btn primary" id="exportHtmlBtn" title="Завантажити автономний HTML файл">Завантажити HTML</button>
+      </div>
+    </header>
+
+    <div class="filterbar">
+      <div class="search-wrap">
+        <input type="text" class="search-input" id="searchInput" placeholder="Пошук вузла... (Enter — далі)" />
+        <span class="search-count" id="searchCount"></span>
+      </div>
+
+      <div class="pill-group" id="phaseGroup">
+        <span class="group-label">Фаза:</span>
+        <button class="pill active" data-phase="all">Уся</button>
+        <button class="pill" data-phase="1">1. Відкриття</button>
+        <button class="pill" data-phase="2">2. Доступ</button>
+        <button class="pill" data-phase="3">3. Підписка</button>
+        <button class="pill" data-phase="4">4. Глави</button>
+      </div>
+
+      <div class="pill-group" id="scenarioGroup">
+        <span class="group-label">Сценарій:</span>
+        <button class="pill active" data-scenario="all">Всі шляхи</button>
+        <button class="pill" data-scenario="public">Публічна книга</button>
+        <button class="pill" data-scenario="author">Автор приватної книги</button>
+        <button class="pill" data-scenario="premium">Преміум (активна підписка)</button>
+        <button class="pill" data-scenario="subscribe_ok">Оформлення підписки (успіх)</button>
+        <button class="pill" data-scenario="guest_sub">Гість при підписці</button>
+        <button class="pill" data-scenario="errors">Помилки / Тайм-аути</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="canvas-scroller" id="scroller">
+        <div class="diagram-stage" id="stage">
+          <svg id="diagram" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <aside class="drawer closed" id="drawer">
+        <div class="drawer-header">
+          <h2>Інспектор вузла</h2>
+          <button class="btn icon-btn" id="closeDrawerBtn" title="Закрити (Esc)">×</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+      </aside>
+    </div>
+
+    <footer class="legend">
+      <span class="legend-item">
+        <svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--start-fill)"/></svg>
+        Початок (start)
+      </span>
+      <span class="legend-item">
+        <svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--stop-ring)" stroke-width="1.5"/><circle cx="8" cy="8" r="3.5" fill="var(--stop-fill)"/></svg>
+        Кінець (stop)
+      </span>
+      <span class="legend-item">
+        <svg width="22" height="14"><rect x="1" y="1" width="20" height="12" rx="4" fill="var(--action-fill)" stroke="var(--action-stroke)" stroke-width="1.3"/></svg>
+        Дія
+      </span>
+      <span class="legend-item">
+        <svg width="22" height="14"><polygon points="1,1 16,1 21,7 16,13 1,13" fill="var(--send-fill)" stroke="var(--send-stroke)" stroke-width="1.3"/></svg>
+        Надіслати (&gt;)
+      </span>
+      <span class="legend-item">
+        <svg width="22" height="14"><polygon points="1,1 21,1 21,13 1,13 6,7" fill="var(--recv-fill)" stroke="var(--recv-stroke)" stroke-width="1.3"/></svg>
+        Отримати (&lt;)
+      </span>
+      <span class="legend-item">
+        <svg width="20" height="14"><polygon points="10,1 19,7 10,13 1,7" fill="var(--dec-fill)" stroke="var(--dec-stroke)" stroke-width="1.3"/></svg>
+        Умова (if / while)
+      </span>
+      <span class="legend-item">
+        <svg width="14" height="14"><polygon points="7,1 13,7 7,13 1,7" fill="var(--merge-fill)" stroke="var(--merge-stroke)" stroke-width="1.3"/></svg>
+        Злиття (merge)
+      </span>
+      <span class="legend-item">
+        <svg width="24" height="10"><rect x="1" y="2" width="22" height="6" rx="2" fill="var(--fork-fill)"/></svg>
+        Fork / Join (рівно 2 пари)
+      </span>
+    </footer>
+  </div>
+
+  <!-- PlantUML modal -->
+  <div class="modal-backdrop" id="pumlModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Оригінальний код PlantUML</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn primary" id="copyPumlBtn">Копіювати</button>
+          <button class="btn icon-btn" id="closeModalBtn">×</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre id="pumlPre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ORIGINAL_PUML = `@startuml
+title Read a book — Activity Diagram
+
+|Reader|
+|ReaderUI|
+|ReaderService|
+|AccessService|
+|SubscriptionService|
+
+|Reader|
+start
+if (Як відкрив книгу?) then (Обрав книгу)
+  :Обрав книгу;
+else (Відкрив посилання)
+  :Відкрив посилання;
+endif
+:Надіслати запит на відкриття>
+
+|ReaderUI|
+:Прийняти запит<
+:Надіслати запит далі>
+
+|ReaderService|
+:Отримати запит<
+:отримати дані книги;
+
+if (Дані книги отримано?) then (ні)
+  :відмова (інше);
+else (так)
+  if (статус книги публічний?) then (так)
+    :доступ дозволено;
+  else (ні)
+    :Надіслати запит перевірки доступу>
+    |AccessService|
+    :Отримати запит перевірки<
+    if (Користувач увійшов?) then (так)
+      :перевірити дані користувача;
+      if (Користувач є автором?) then (так)
+        :доступ дозволено>
+      else (ні)
+        if (книга перміальна?) then (Так)
+          :перевірити підписку;
+          if (Підписка активна?) then (Так)
+            :доступ дозволено>
+          else (Ні)
+            :відмова (потрібна підписка)>
+          endif
+        else (Ні, draft/archived)
+          :відмова (не є автором)>
+        endif
+      endif
+    else (Ні)
+      if (книга перміальна?) then (Так)
+        :відмова (потрібна підписка)>
+      else (Ні, draft/archived)
+        :відмова (не є автором)>
+      endif
+    endif
+    |ReaderService|
+    :Отримати результат перевірки<
+  endif
+endif
+
+if (Доступ дозволено?) then (ні)
+  if (Причина відмови?) then (потрібна підписка)
+    :Надіслати запит пропозиції підписки>
+    |AccessService|
+    :Отримати запит пропозиції<
+    :Підготувати пропозицію підписки;
+    :Надіслати пропозицію підписки>
+    |ReaderService|
+    :Отримати пропозицію<
+    :Надіслати дані відмови і пропозиції>
+    |ReaderUI|
+    :Отримати дані відмови і пропозиції<
+    fork
+      :Надіслати помилку доступу>
+      |Reader|
+      :Отримати помилку доступу<
+    fork again
+      |ReaderUI|
+      :Надіслати пропозицію підписки>
+      |Reader|
+      :Отримати пропозицію підписки<
+    end fork
+    |ReaderUI|
+    :Очікувати реакцію на пропозицію;
+    if (Натиснув оформлення до тайм-ауту?) then (так)
+      |Reader|
+      :Надіслати запит на оформлення підписки>
+      |ReaderUI|
+      :Прийняти запит<
+      :Надіслати запит далі>
+      |ReaderService|
+      :Отримати запит<
+      if (Користувач увійшов?) then (ні, гість)
+        :Надіслати вимогу авторизації>
+        |ReaderUI|
+        :Отримати вимогу<
+        :Надіслати вимогу авторизації>
+        |Reader|
+        :Отримати вимогу авторизації<
+        stop
+      else (так)
+        :Надіслати запит до сервісу підписок>
+        |SubscriptionService|
+        :Отримати запит<
+        :Обробити запит підписки;
+        :Надіслати відповідь>
+        |ReaderService|
+        :Очікувати відповідь до тайм-ауту;
+        if (Відповідь надійшла до тайм-ауту?) then (так)
+          :Отримати відповідь<
+          if (Підписку активовано?) then (так)
+            :Оновити статус підписки;
+            fork
+              :Надіслати підтвердження активації>
+              |ReaderUI|
+              :Отримати підтвердження<
+              :Надіслати підтвердження підписки>
+              |Reader|
+              :Отримати підтвердження<
+            fork again
+              |ReaderService|
+              :Продовжити без очікування;
+            end fork
+            |ReaderService|
+          else (ні, оплату відхилено)
+            |ReaderService|
+            :Надіслати відхилення>
+            |ReaderUI|
+            :Отримати відхилення<
+            :Надіслати відхилення>
+            |Reader|
+            :Отримати відхилення<
+            stop
+          endif
+        else (ні, тайм-аут)
+          |ReaderService|
+          :Зафіксувати тайм-аут;
+          :Надіслати помилку сервісу>
+          |ReaderUI|
+          :Отримати помилку<
+          :Надіслати помилку сервісу>
+          |Reader|
+          :Отримати помилку<
+          stop
+        endif
+      endif
+    else (Ні, відмовився або тайм-аут)
+      |ReaderUI|
+      stop
+    endif
+  else (інша причина)
+    |ReaderService|
+    if (Причина відмови?) then (не автор)
+      :Надіслати помилку доступу>
+      |ReaderUI|
+      :Отримати помилку<
+      :Надіслати помилку доступу>
+      |Reader|
+      :Отримати помилку<
+      stop
+    else (інше)
+      |ReaderService|
+      :Надіслати невідому помилку>
+      |ReaderUI|
+      :Отримати помилку<
+      :Надіслати невідому помилку>
+      |Reader|
+      :Отримати помилкуі<
+      stop
+    endif
+  endif
+else (так)
+endif
+
+|ReaderService|
+:завантажити список глав;
+if (Список глав отримано?) then (так)
+  if (Список глав є?) then (так)
+    :Надіслати список глав>
+    |ReaderUI|
+    :Отримати список глав<
+    while (Є невідрендерені глави?) is (так)
+      :Відрендерити наступну главу;
+    endwhile (Ні)
+    :Надісалти повідомлення зі списком глав>
+    |Reader|
+    :Отримати список глав<
+    |ReaderUI|
+    :Очікувати вибір глави;
+    if (Обрав главу до тайм-ауту?) then (так)
+      |Reader|
+      :Надіслати повідомлення про орбану главу>
+      |ReaderUI|
+      :Прийняти вибір<
+      :Надіслати запит тексту>
+      |ReaderService|
+      :Отримати запит тексту<
+      :Завантажити текст глави;
+      if (Текст глави отримано?) then (так)
+        :Надіслати текст глави>
+        |ReaderUI|
+        :Отримати текст глави<
+        :Надіслати текст глави>
+        |Reader|
+        :Отримати текст<
+        stop
+      else (ні, помилка завантаження)
+        |ReaderService|
+        :Надіслати помилку тексту>
+        |ReaderUI|
+        :Отримати помилку<
+        :Надіслати помилку тексту>
+        |Reader|
+        :Отримати помилку<
+        stop
+      endif
+    else (Ні, пішов або тайм-аут)
+      |ReaderUI|
+      stop
+    endif
+  else (ні, 0 глав)
+    |ReaderService|
+    :Надіслати повідомлення про порожній список>
+    |ReaderUI|
+    :Отримати повідомлення<
+    :Надіслати повідомлення про порожню книгу>
+    |Reader|
+    :Отримати повідомлення<
+    stop
+  endif
+else (ні, помилка завантаження)
+  |ReaderService|
+  :Надіслати повідомлення про помилку>
+  |ReaderUI|
+  :Отримати помилку<
+  :Надіслати повідомлення про помилку>
+  |Reader|
+  :отримати помилку<
+  stop
+endif
+@enduml`;
+
+    // Swimlane definitions (exact total width = 1680px)
+    const SWIMLANES = [
+      { id: "Reader", label: "Reader", x: 0, w: 280 },
+      { id: "ReaderUI", label: "ReaderUI", x: 280, w: 300 },
+      { id: "ReaderService", label: "ReaderService", x: 580, w: 410 },
+      { id: "AccessService", label: "AccessService", x: 990, w: 460 },
+      { id: "SubscriptionService", label: "SubscriptionService", x: 1450, w: 230 }
+    ];
+    const TOTAL_W = 1680;
+    const HEADER_H = 44;
+
+    const LANE_CX = {};
+    SWIMLANES.forEach(l => LANE_CX[l.id] = l.x + l.w / 2);
+
+    const PHASES = [
+      { id: "1", label: "Фаза 1: Відкриття книги", y1: 44, y2: 430, colorVar: "--phase-1" },
+      { id: "2", label: "Фаза 2: Перевірка даних і доступу", y1: 430, y2: 1170, colorVar: "--phase-2" },
+      { id: "3", label: "Фаза 3: Відмова та оформлення підписки", y1: 1170, y2: 2680, colorVar: "--phase-3" },
+      { id: "4", label: "Фаза 4: Список глав і читання тексту", y1: 2680, y2: 3720, colorVar: "--phase-4" }
+    ];
+
+    const TYPE_LABELS = {
+      start: "Початок (start)",
+      stop: "Кінець (stop)",
+      action: "Дія",
+      send: "Надсилання сигналу (>)",
+      receive: "Отримання сигналу (<)",
+      decision: "Умова (if)",
+      while: "Цикл (while)",
+      merge: "Злиття (merge)",
+      fork: "Fork (паралельне розгалуження)",
+      join: "Join (синхронізація)"
+    };
+
+    // Nodes strictly matching the PlantUML AST
+    const NODES = [
+      // === PHASE 1: Відкриття книги ===
+      { id: "start", lane: "Reader", type: "start", text: "start", phase: "1", x: 140, y: 82 },
+      { id: "d0", lane: "Reader", type: "decision", text: "Як відкрив книгу?", phase: "1", x: 140, y: 152, w: 180, h: 52 },
+      { id: "a_choose", lane: "Reader", type: "action", text: "Обрав книгу", phase: "1", x: 74, y: 238, w: 118, h: 36 },
+      { id: "a_link", lane: "Reader", type: "action", text: "Відкрив посилання", phase: "1", x: 206, y: 238, w: 124, h: 36 },
+      { id: "m_d0", lane: "Reader", type: "merge", text: "", phase: "1", x: 140, y: 294 },
+      { id: "s_open", lane: "Reader", type: "send", text: "Надіслати запит\nна відкриття", phase: "1", x: 140, y: 350, w: 182, h: 42 },
+
+      { id: "r_open_ui", lane: "ReaderUI", type: "receive", text: "Прийняти запит", phase: "1", x: 430, y: 350, w: 156, h: 38 },
+      { id: "s_open_ui", lane: "ReaderUI", type: "send", text: "Надіслати запит далі", phase: "1", x: 430, y: 404, w: 170, h: 38 },
+
+      // === PHASE 2: Перевірка даних і доступу ===
+      { id: "r_open_srv", lane: "ReaderService", type: "receive", text: "Отримати запит", phase: "2", x: 785, y: 468, w: 156, h: 38 },
+      { id: "a_get_book", lane: "ReaderService", type: "action", text: "отримати дані книги", phase: "2", x: 785, y: 526, w: 168, h: 36 },
+      { id: "d1", lane: "ReaderService", type: "decision", text: "Дані книги отримано?", phase: "2", x: 785, y: 598, w: 206, h: 52 },
+      { id: "a_deny_other", lane: "ReaderService", type: "action", text: "відмова (інше)", phase: "2", x: 656, y: 676, w: 126, h: 36 },
+      { id: "d2", lane: "ReaderService", type: "decision", text: "статус книги\nпублічний?", phase: "2", x: 836, y: 676, w: 176, h: 54 },
+      { id: "a_allow_pub", lane: "ReaderService", type: "action", text: "доступ дозволено", phase: "2", x: 836, y: 760, w: 146, h: 36 },
+      { id: "s_chk_acc", lane: "ReaderService", type: "send", text: "Надіслати запит\nперевірки доступу", phase: "2", x: 876, y: 830, w: 184, h: 42 },
+
+      // AccessService
+      { id: "r_chk_acc", lane: "AccessService", type: "receive", text: "Отримати запит\nперевірки", phase: "2", x: 1220, y: 520, w: 172, h: 42 },
+      { id: "d3", lane: "AccessService", type: "decision", text: "Користувач увійшов?", phase: "2", x: 1220, y: 594, w: 196, h: 52 },
+
+      // D3 так (left sub-column in AccessService)
+      { id: "a_chk_user", lane: "AccessService", type: "action", text: "перевірити дані\nкористувача", phase: "2", x: 1126, y: 674, w: 142, h: 42 },
+      { id: "d4", lane: "AccessService", type: "decision", text: "Користувач є\nавтором?", phase: "2", x: 1126, y: 748, w: 162, h: 54 },
+      { id: "s_allow_author", lane: "AccessService", type: "send", text: "доступ дозволено", phase: "2", x: 1064, y: 834, w: 132, h: 38 },
+      { id: "d5", lane: "AccessService", type: "decision", text: "книга\nперміальна?", phase: "2", x: 1196, y: 834, w: 130, h: 52 },
+      { id: "a_chk_sub", lane: "AccessService", type: "action", text: "перевірити підписку", phase: "2", x: 1124, y: 916, w: 142, h: 36 },
+      { id: "d6", lane: "AccessService", type: "decision", text: "Підписка\nактивна?", phase: "2", x: 1124, y: 980, w: 128, h: 52 },
+      { id: "s_allow_sub", lane: "AccessService", type: "send", text: "доступ дозволено", phase: "2", x: 1064, y: 1058, w: 132, h: 38 },
+      { id: "s_deny_sub1", lane: "AccessService", type: "send", text: "відмова\n(потрібна підписка)", phase: "2", x: 1202, y: 1058, w: 136, h: 42 },
+      { id: "s_deny_na1", lane: "AccessService", type: "send", text: "відмова\n(не є автором)", phase: "2", x: 1266, y: 916, w: 126, h: 42 },
+
+      // D3 Ні (right sub-column in AccessService)
+      { id: "d7", lane: "AccessService", type: "decision", text: "книга\nперміальна?", phase: "2", x: 1366, y: 674, w: 134, h: 52 },
+      { id: "s_deny_sub2", lane: "AccessService", type: "send", text: "відмова\n(потрібна підписка)", phase: "2", x: 1366, y: 760, w: 136, h: 42 },
+      { id: "s_deny_na2", lane: "AccessService", type: "send", text: "відмова\n(не є автором)", phase: "2", x: 1372, y: 834, w: 126, h: 42 },
+
+      { id: "m_d3", lane: "AccessService", type: "merge", text: "", phase: "2", x: 1220, y: 1122 },
+      { id: "r_chk_res", lane: "ReaderService", type: "receive", text: "Отримати результат\nперевірки", phase: "2", x: 876, y: 1122, w: 174, h: 42 },
+      { id: "m_d2", lane: "ReaderService", type: "merge", text: "", phase: "2", x: 836, y: 1170 },
+      { id: "m_d1", lane: "ReaderService", type: "merge", text: "", phase: "2", x: 785, y: 1206 },
+
+      // === PHASE 3: Відмова та оформлення підписки ===
+      { id: "d8", lane: "ReaderService", type: "decision", text: "Доступ дозволено?", phase: "3", x: 785, y: 1260, w: 192, h: 52 },
+      { id: "d9", lane: "ReaderService", type: "decision", text: "Причина відмови?", phase: "3", x: 740, y: 1340, w: 186, h: 52 },
+
+      // D9 інша причина -> D14 (dedicated compact bands)
+      { id: "d14", lane: "ReaderService", type: "decision", text: "Причина відмови?", phase: "3", x: 740, y: 1424, w: 180, h: 52 },
+      { id: "s_err_na", lane: "ReaderService", type: "send", text: "Надіслати помилку\nдоступу", phase: "3", x: 740, y: 1502, w: 168, h: 42 },
+      { id: "r_err_na_ui", lane: "ReaderUI", type: "receive", text: "Отримати помилку", phase: "3", x: 430, y: 1502, w: 156, h: 38 },
+      { id: "s_err_na_ui", lane: "ReaderUI", type: "send", text: "Надіслати помилку\nдоступу", phase: "3", x: 430, y: 1554, w: 168, h: 42 },
+      { id: "r_err_na_rd", lane: "Reader", type: "receive", text: "Отримати помилку", phase: "3", x: 140, y: 1554, w: 156, h: 38 },
+      { id: "stop_na", lane: "Reader", type: "stop", text: "stop", phase: "3", x: 52, y: 1554 },
+
+      { id: "s_err_unk", lane: "ReaderService", type: "send", text: "Надіслати невідому\nпомилку", phase: "3", x: 740, y: 1622, w: 174, h: 42 },
+      { id: "r_err_unk_ui", lane: "ReaderUI", type: "receive", text: "Отримати помилку", phase: "3", x: 430, y: 1622, w: 156, h: 38 },
+      { id: "s_err_unk_ui", lane: "ReaderUI", type: "send", text: "Надіслати невідому\nпомилку", phase: "3", x: 430, y: 1674, w: 174, h: 42 },
+      { id: "r_err_unk_rd", lane: "Reader", type: "receive", text: "Отримати помилкуі", phase: "3", x: 140, y: 1674, w: 156, h: 38 },
+      { id: "stop_unk", lane: "Reader", type: "stop", text: "stop", phase: "3", x: 52, y: 1674 },
+
+      // D9 потрібна підписка
+      { id: "s_req_offer", lane: "ReaderService", type: "send", text: "Надіслати запит\nпропозиції підписки", phase: "3", x: 840, y: 1756, w: 184, h: 42 },
+      { id: "r_req_offer", lane: "AccessService", type: "receive", text: "Отримати запит\nпропозиції", phase: "3", x: 1220, y: 1756, w: 170, h: 42 },
+      { id: "a_prep_offer", lane: "AccessService", type: "action", text: "Підготувати пропозицію\nпідписки", phase: "3", x: 1220, y: 1814, w: 182, h: 42 },
+      { id: "s_offer", lane: "AccessService", type: "send", text: "Надіслати пропозицію\nпідписки", phase: "3", x: 1220, y: 1872, w: 184, h: 42 },
+      { id: "r_offer_srv", lane: "ReaderService", type: "receive", text: "Отримати пропозицію", phase: "3", x: 785, y: 1872, w: 172, h: 38 },
+      { id: "s_deny_offer", lane: "ReaderService", type: "send", text: "Надіслати дані відмови\nі пропозиції", phase: "3", x: 785, y: 1928, w: 190, h: 42 },
+      { id: "r_deny_offer", lane: "ReaderUI", type: "receive", text: "Отримати дані відмови\nі пропозиції", phase: "3", x: 430, y: 1928, w: 190, h: 42 },
+
+      // FORK 1 & JOIN 1 (spans Reader & ReaderUI)
+      { id: "fork1", lane: "ReaderUI", type: "fork", text: "fork", phase: "3", x: 295, y: 1986, w: 470, h: 8 },
+      { id: "s_f1_err", lane: "ReaderUI", type: "send", text: "Надіслати помилку\nдоступу", phase: "3", x: 430, y: 2028, w: 172, h: 42 },
+      { id: "r_f1_err", lane: "Reader", type: "receive", text: "Отримати помилку\nдоступу", phase: "3", x: 140, y: 2028, w: 168, h: 42 },
+      { id: "s_f1_offer", lane: "ReaderUI", type: "send", text: "Надіслати пропозицію\nпідписки", phase: "3", x: 430, y: 2088, w: 184, h: 42 },
+      { id: "r_f1_offer", lane: "Reader", type: "receive", text: "Отримати пропозицію\nпідписки", phase: "3", x: 140, y: 2088, w: 180, h: 42 },
+      { id: "join1", lane: "ReaderUI", type: "join", text: "join", phase: "3", x: 295, y: 2142, w: 470, h: 8 },
+
+      { id: "a_wait_react", lane: "ReaderUI", type: "action", text: "Очікувати реакцію\nна пропозицію", phase: "3", x: 430, y: 2186, w: 168, h: 42 },
+      { id: "d10", lane: "ReaderUI", type: "decision", text: "Натиснув оформлення\nдо тайм-ауту?", phase: "3", x: 430, y: 2258, w: 210, h: 56 },
+      { id: "stop_decline", lane: "ReaderUI", type: "stop", text: "stop", phase: "3", x: 540, y: 2258 },
+
+      { id: "s_sub_req_rd", lane: "Reader", type: "send", text: "Надіслати запит на\nоформлення підписки", phase: "3", x: 140, y: 2338, w: 186, h: 42 },
+      { id: "r_sub_req_ui", lane: "ReaderUI", type: "receive", text: "Прийняти запит", phase: "3", x: 430, y: 2338, w: 152, h: 38 },
+      { id: "s_sub_req_ui", lane: "ReaderUI", type: "send", text: "Надіслати запит далі", phase: "3", x: 430, y: 2390, w: 170, h: 38 },
+      { id: "r_sub_req_srv", lane: "ReaderService", type: "receive", text: "Отримати запит", phase: "3", x: 785, y: 2390, w: 152, h: 38 },
+      { id: "d11", lane: "ReaderService", type: "decision", text: "Користувач увійшов?", phase: "3", x: 785, y: 2454, w: 196, h: 52 },
+
+      // D11 ні, гість
+      { id: "s_auth_req", lane: "ReaderService", type: "send", text: "Надіслати вимогу\nавторизації", phase: "3", x: 740, y: 2530, w: 168, h: 42 },
+      { id: "r_auth_req_ui", lane: "ReaderUI", type: "receive", text: "Отримати вимогу", phase: "3", x: 430, y: 2530, w: 156, h: 38 },
+      { id: "s_auth_req_ui", lane: "ReaderUI", type: "send", text: "Надіслати вимогу\nавторизації", phase: "3", x: 430, y: 2582, w: 168, h: 42 },
+      { id: "r_auth_req_rd", lane: "Reader", type: "receive", text: "Отримати вимогу\nавторизації", phase: "3", x: 140, y: 2582, w: 168, h: 42 },
+      { id: "stop_guest", lane: "Reader", type: "stop", text: "stop", phase: "3", x: 52, y: 2582 },
+
+      // D11 так -> SubscriptionService
+      { id: "s_to_sub", lane: "ReaderService", type: "send", text: "Надіслати запит до\nсервісу підписок", phase: "3", x: 845, y: 2650, w: 184, h: 42 },
+      { id: "r_sub_svc", lane: "SubscriptionService", type: "receive", text: "Отримати запит", phase: "3", x: 1565, y: 2650, w: 146, h: 38 },
+      { id: "a_proc_sub", lane: "SubscriptionService", type: "action", text: "Обробити запит\nпідписки", phase: "3", x: 1565, y: 2704, w: 146, h: 42 },
+      { id: "s_sub_resp", lane: "SubscriptionService", type: "send", text: "Надіслати відповідь", phase: "3", x: 1565, y: 2760, w: 156, h: 38 },
+
+      { id: "a_wait_sub", lane: "ReaderService", type: "action", text: "Очікувати відповідь\nдо тайм-ауту", phase: "3", x: 785, y: 2760, w: 168, h: 42 },
+      { id: "d12", lane: "ReaderService", type: "decision", text: "Відповідь надійшла\nдо тайм-ауту?", phase: "3", x: 785, y: 2830, w: 204, h: 56 },
+
+      // D12 ні, тайм-аут
+      { id: "a_log_to", lane: "ReaderService", type: "action", text: "Зафіксувати тайм-аут", phase: "3", x: 740, y: 2912, w: 158, h: 36 },
+      { id: "s_to_err", lane: "ReaderService", type: "send", text: "Надіслати помилку\nсервісу", phase: "3", x: 740, y: 2964, w: 168, h: 42 },
+      { id: "r_to_err_ui", lane: "ReaderUI", type: "receive", text: "Отримати помилку", phase: "3", x: 430, y: 2964, w: 156, h: 38 },
+      { id: "s_to_err_ui", lane: "ReaderUI", type: "send", text: "Надіслати помилку\nсервісу", phase: "3", x: 430, y: 3016, w: 168, h: 42 },
+      { id: "r_to_err_rd", lane: "Reader", type: "receive", text: "Отримати помилку", phase: "3", x: 140, y: 3016, w: 156, h: 38 },
+      { id: "stop_to", lane: "Reader", type: "stop", text: "stop", phase: "3", x: 52, y: 3016 },
+
+      // D12 так -> D13
+      { id: "r_sub_resp", lane: "ReaderService", type: "receive", text: "Отримати відповідь", phase: "3", x: 845, y: 3082, w: 162, h: 38 },
+      { id: "d13", lane: "ReaderService", type: "decision", text: "Підписку активовано?", phase: "3", x: 845, y: 3148, w: 196, h: 52 },
+
+      // D13 ні, оплату відхилено
+      { id: "s_pay_rej", lane: "ReaderService", type: "send", text: "Надіслати відхилення", phase: "3", x: 740, y: 3226, w: 168, h: 38 },
+      { id: "r_pay_rej_ui", lane: "ReaderUI", type: "receive", text: "Отримати відхилення", phase: "3", x: 430, y: 3226, w: 162, h: 38 },
+      { id: "s_pay_rej_ui", lane: "ReaderUI", type: "send", text: "Надіслати відхилення", phase: "3", x: 430, y: 3278, w: 168, h: 38 },
+      { id: "r_pay_rej_rd", lane: "Reader", type: "receive", text: "Отримати відхилення", phase: "3", x: 140, y: 3278, w: 162, h: 38 },
+      { id: "stop_rej", lane: "Reader", type: "stop", text: "stop", phase: "3", x: 52, y: 3278 },
+
+      // D13 так -> FORK 2 & JOIN 2
+      { id: "a_upd_sub", lane: "ReaderService", type: "action", text: "Оновити статус\nпідписки", phase: "3", x: 845, y: 3348, w: 156, h: 42 },
+      { id: "fork2", lane: "ReaderService", type: "fork", text: "fork", phase: "3", x: 470, y: 3404, w: 830, h: 8 },
+      { id: "s_conf_act", lane: "ReaderService", type: "send", text: "Надіслати підтвердження\nактивації", phase: "3", x: 720, y: 3452, w: 184, h: 42 },
+      { id: "r_conf_ui", lane: "ReaderUI", type: "receive", text: "Отримати\nпідтвердження", phase: "3", x: 430, y: 3452, w: 146, h: 42 },
+      { id: "s_conf_ui", lane: "ReaderUI", type: "send", text: "Надіслати підтвердження\nпідписки", phase: "3", x: 430, y: 3510, w: 184, h: 42 },
+      { id: "r_conf_rd", lane: "Reader", type: "receive", text: "Отримати\nпідтвердження", phase: "3", x: 140, y: 3510, w: 146, h: 42 },
+      { id: "a_cont_nowait", lane: "ReaderService", type: "action", text: "Продовжити без\nочікування", phase: "3", x: 904, y: 3452, w: 136, h: 42 },
+      { id: "join2", lane: "ReaderService", type: "join", text: "join", phase: "3", x: 470, y: 3566, w: 830, h: 8 },
+
+      { id: "m_d8", lane: "ReaderService", type: "merge", text: "", phase: "3", x: 785, y: 3606 },
+
+      // === PHASE 4: Список глав і читання тексту ===
+      { id: "a_load_ch", lane: "ReaderService", type: "action", text: "завантажити список глав", phase: "4", x: 785, y: 3662, w: 182, h: 36 },
+      { id: "d15", lane: "ReaderService", type: "decision", text: "Список глав отримано?", phase: "4", x: 785, y: 3726, w: 204, h: 52 },
+
+      // D15 ні
+      { id: "s_ch_err", lane: "ReaderService", type: "send", text: "Надіслати повідомлення\nпро помилку", phase: "4", x: 740, y: 3804, w: 184, h: 42 },
+      { id: "r_ch_err_ui", lane: "ReaderUI", type: "receive", text: "Отримати помилку", phase: "4", x: 430, y: 3804, w: 156, h: 38 },
+      { id: "s_ch_err_ui", lane: "ReaderUI", type: "send", text: "Надіслати повідомлення\nпро помилку", phase: "4", x: 430, y: 3856, w: 184, h: 42 },
+      { id: "r_ch_err_rd", lane: "Reader", type: "receive", text: "отримати помилку", phase: "4", x: 140, y: 3856, w: 156, h: 38 },
+      { id: "stop_ch_err", lane: "Reader", type: "stop", text: "stop", phase: "4", x: 52, y: 3856 },
+
+      // D15 так -> D16
+      { id: "d16", lane: "ReaderService", type: "decision", text: "Список глав є?", phase: "4", x: 840, y: 3928, w: 170, h: 52 },
+
+      // D16 ні, 0 глав
+      { id: "s_ch_empty", lane: "ReaderService", type: "send", text: "Надіслати повідомлення\nпро порожній список", phase: "4", x: 740, y: 4006, w: 184, h: 42 },
+      { id: "r_ch_empty_ui", lane: "ReaderUI", type: "receive", text: "Отримати повідомлення", phase: "4", x: 430, y: 4006, w: 172, h: 38 },
+      { id: "s_ch_empty_ui", lane: "ReaderUI", type: "send", text: "Надіслати повідомлення\nпро порожню книгу", phase: "4", x: 430, y: 4058, w: 184, h: 42 },
+      { id: "r_ch_empty_rd", lane: "Reader", type: "receive", text: "Отримати повідомлення", phase: "4", x: 140, y: 4058, w: 172, h: 38 },
+      { id: "stop_ch_empty", lane: "Reader", type: "stop", text: "stop", phase: "4", x: 52, y: 4058 },
+
+      // D16 так -> while loop in ReaderUI
+      { id: "s_ch_list", lane: "ReaderService", type: "send", text: "Надіслати список глав", phase: "4", x: 840, y: 4130, w: 176, h: 38 },
+      { id: "r_ch_list", lane: "ReaderUI", type: "receive", text: "Отримати список глав", phase: "4", x: 430, y: 4130, w: 172, h: 38 },
+      { id: "w1", lane: "ReaderUI", type: "while", text: "Є невідрендерені\nглави?", phase: "4", x: 430, y: 4202, w: 178, h: 54 },
+      { id: "a_render_ch", lane: "ReaderUI", type: "action", text: "Відрендерити\nнаступну главу", phase: "4", x: 430, y: 4282, w: 152, h: 42 },
+      { id: "s_ch_list_ui", lane: "ReaderUI", type: "send", text: "Надісалти повідомлення\nзі списком глав", phase: "4", x: 430, y: 4356, w: 188, h: 42 },
+      { id: "r_ch_list_rd", lane: "Reader", type: "receive", text: "Отримати список глав", phase: "4", x: 140, y: 4356, w: 172, h: 38 },
+      { id: "a_wait_ch", lane: "ReaderUI", type: "action", text: "Очікувати вибір глави", phase: "4", x: 430, y: 4416, w: 168, h: 38 },
+      { id: "d17", lane: "ReaderUI", type: "decision", text: "Обрав главу до\nтайм-ауту?", phase: "4", x: 430, y: 4484, w: 184, h: 54 },
+      { id: "stop_ch_to", lane: "ReaderUI", type: "stop", text: "stop", phase: "4", x: 540, y: 4484 },
+
+      { id: "s_sel_ch", lane: "Reader", type: "send", text: "Надіслати повідомлення\nпро орбану главу", phase: "4", x: 140, y: 4564, w: 188, h: 42 },
+      { id: "r_sel_ch_ui", lane: "ReaderUI", type: "receive", text: "Прийняти вибір", phase: "4", x: 430, y: 4564, w: 148, h: 38 },
+      { id: "s_req_txt", lane: "ReaderUI", type: "send", text: "Надіслати запит тексту", phase: "4", x: 430, y: 4616, w: 178, h: 38 },
+      { id: "r_req_txt", lane: "ReaderService", type: "receive", text: "Отримати запит тексту", phase: "4", x: 785, y: 4616, w: 174, h: 38 },
+      { id: "a_load_txt", lane: "ReaderService", type: "action", text: "Завантажити текст глави", phase: "4", x: 785, y: 4672, w: 176, h: 36 },
+      { id: "d18", lane: "ReaderService", type: "decision", text: "Текст глави отримано?", phase: "4", x: 785, y: 4738, w: 204, h: 52 },
+
+      // D18 так
+      { id: "s_txt_ok", lane: "ReaderService", type: "send", text: "Надіслати текст глави", phase: "4", x: 785, y: 4818, w: 176, h: 38 },
+      { id: "r_txt_ok_ui", lane: "ReaderUI", type: "receive", text: "Отримати текст глави", phase: "4", x: 430, y: 4818, w: 172, h: 38 },
+      { id: "s_txt_ok_ui", lane: "ReaderUI", type: "send", text: "Надіслати текст глави", phase: "4", x: 430, y: 4870, w: 176, h: 38 },
+      { id: "r_txt_ok_rd", lane: "Reader", type: "receive", text: "Отримати текст", phase: "4", x: 140, y: 4870, w: 146, h: 38 },
+      { id: "stop_ok", lane: "Reader", type: "stop", text: "stop", phase: "4", x: 52, y: 4870 },
+
+      // D18 ні
+      { id: "s_txt_err", lane: "ReaderService", type: "send", text: "Надіслати помилку\nтексту", phase: "4", x: 785, y: 4938, w: 168, h: 42 },
+      { id: "r_txt_err_ui", lane: "ReaderUI", type: "receive", text: "Отримати помилку", phase: "4", x: 430, y: 4938, w: 156, h: 38 },
+      { id: "s_txt_err_ui", lane: "ReaderUI", type: "send", text: "Надіслати помилку\nтексту", phase: "4", x: 430, y: 4990, w: 168, h: 42 },
+      { id: "r_txt_err_rd", lane: "Reader", type: "receive", text: "Отримати помилку", phase: "4", x: 140, y: 4990, w: 156, h: 38 },
+      { id: "stop_txt_err", lane: "Reader", type: "stop", text: "stop", phase: "4", x: 52, y: 4990 }
+    ];
+
+    const TOTAL_H = 5070;
+
+    // Edges strictly matching the PlantUML AST
+    const EDGES = [
+      // Phase 1
+      { from: "start", to: "d0" },
+      { from: "d0", to: "a_choose", label: "Обрав книгу", lpos: [74, 198] },
+      { from: "d0", to: "a_link", label: "Відкрив посилання", lpos: [206, 198] },
+      { from: "a_choose", to: "m_d0" },
+      { from: "a_link", to: "m_d0" },
+      { from: "m_d0", to: "s_open" },
+      { from: "s_open", to: "r_open_ui" },
+      { from: "r_open_ui", to: "s_open_ui" },
+      { from: "s_open_ui", to: "r_open_srv" },
+
+      // Phase 2
+      { from: "r_open_srv", to: "a_get_book" },
+      { from: "a_get_book", to: "d1" },
+      { from: "d1", to: "a_deny_other", label: "ні", lpos: [676, 630] },
+      { from: "a_deny_other", to: "m_d1", path: "M 656 694 L 656 1206 L 777 1206" },
+      { from: "d1", to: "d2", label: "так", lpos: [836, 632] },
+      { from: "d2", to: "a_allow_pub", label: "так", lpos: [836, 720] },
+      { from: "a_allow_pub", to: "m_d2", path: "M 836 778 L 764 778 L 764 1170 L 828 1170" },
+      { from: "d2", to: "s_chk_acc", label: "ні", lpos: [924, 742] },
+      { from: "s_chk_acc", to: "r_chk_acc", path: "M 968 830 L 1004 830 L 1004 520 L 1134 520" },
+
+      // AccessService
+      { from: "r_chk_acc", to: "d3" },
+      { from: "d3", to: "a_chk_user", label: "так", lpos: [1126, 634] },
+      { from: "d3", to: "d7", label: "Ні", lpos: [1366, 634] },
+      { from: "a_chk_user", to: "d4" },
+      { from: "d4", to: "s_allow_author", label: "так", lpos: [1064, 792] },
+      { from: "d4", to: "d5", label: "ні", lpos: [1196, 792] },
+      { from: "d5", to: "a_chk_sub", label: "Так", lpos: [1124, 880] },
+      { from: "d5", to: "s_deny_na1", label: "Ні, draft/archived", lpos: [1266, 880] },
+      { from: "a_chk_sub", to: "d6" },
+      { from: "d6", to: "s_allow_sub", label: "Так", lpos: [1064, 1020] },
+      { from: "d6", to: "s_deny_sub1", label: "Ні", lpos: [1202, 1020] },
+      { from: "d7", to: "s_deny_sub2", label: "Так", lpos: [1366, 720] },
+      { from: "d7", to: "s_deny_na2", label: "Ні, draft/archived", lpos: [1412, 792] },
+
+      // 6 leaves -> m_d3
+      { from: "s_allow_author", to: "m_d3", path: "M 1016 834 L 1016 1122 L 1212 1122" },
+      { from: "s_allow_sub", to: "m_d3", path: "M 1064 1077 L 1064 1122 L 1212 1122" },
+      { from: "s_deny_sub1", to: "m_d3", path: "M 1202 1079 L 1202 1122 L 1212 1122" },
+      { from: "s_deny_na1", to: "m_d3", path: "M 1266 937 L 1266 1122 L 1228 1122" },
+      { from: "s_deny_sub2", to: "m_d3", path: "M 1366 781 L 1366 1122 L 1228 1122" },
+      { from: "s_deny_na2", to: "m_d3", path: "M 1372 855 L 1372 1122 L 1228 1122" },
+
+      { from: "m_d3", to: "r_chk_res" },
+      { from: "r_chk_res", to: "m_d2", path: "M 876 1143 L 876 1170 L 844 1170" },
+      { from: "m_d2", to: "m_d1" },
+      { from: "m_d1", to: "d8" },
+
+      // Phase 3
+      { from: "d8", to: "m_d8", label: "так", path: "M 881 1260 L 976 1260 L 976 3606 L 793 3606", lpos: [936, 1250] },
+      { from: "d8", to: "d9", label: "ні", lpos: [740, 1300] },
+      { from: "d9", to: "d14", label: "інша причина", lpos: [740, 1384] },
+      { from: "d9", to: "s_req_offer", label: "потрібна підписка", path: "M 833 1340 L 952 1340 L 952 1756 L 932 1756", lpos: [894, 1330] },
+
+      // D14
+      { from: "d14", to: "s_err_na", label: "не автор", lpos: [740, 1466] },
+      { from: "s_err_na", to: "r_err_na_ui" },
+      { from: "r_err_na_ui", to: "s_err_na_ui" },
+      { from: "s_err_na_ui", to: "r_err_na_rd" },
+      { from: "r_err_na_rd", to: "stop_na" },
+
+      { from: "d14", to: "s_err_unk", label: "інше", path: "M 830 1424 L 866 1424 L 866 1622 L 827 1622", lpos: [856, 1466] },
+      { from: "s_err_unk", to: "r_err_unk_ui" },
+      { from: "r_err_unk_ui", to: "s_err_unk_ui" },
+      { from: "s_err_unk_ui", to: "r_err_unk_rd" },
+      { from: "r_err_unk_rd", to: "stop_unk" },
+
+      // Subscription offer flow
+      { from: "s_req_offer", to: "r_req_offer" },
+      { from: "r_req_offer", to: "a_prep_offer" },
+      { from: "a_prep_offer", to: "s_offer" },
+      { from: "s_offer", to: "r_offer_srv" },
+      { from: "r_offer_srv", to: "s_deny_offer" },
+      { from: "s_deny_offer", to: "r_deny_offer" },
+
+      // FORK 1 & JOIN 1
+      { from: "r_deny_offer", to: "fork1" },
+      { from: "fork1", to: "s_f1_err", path: "M 430 1990 L 430 2007" },
+      { from: "s_f1_err", to: "r_f1_err" },
+      { from: "r_f1_err", to: "join1", path: "M 140 2049 L 140 2060 L 310 2060 L 310 2142" },
+
+      { from: "fork1", to: "s_f1_offer", path: "M 548 1990 L 548 2088 L 522 2088" },
+      { from: "s_f1_offer", to: "r_f1_offer" },
+      { from: "r_f1_offer", to: "join1", path: "M 140 2109 L 140 2126 L 340 2126 L 340 2142" },
+
+      { from: "join1", to: "a_wait_react", path: "M 430 2150 L 430 2165" },
+      { from: "a_wait_react", to: "d10" },
+      { from: "d10", to: "stop_decline", label: "Ні, відмовився\nабо тайм-аут", lpos: [534, 2224] },
+      { from: "d10", to: "s_sub_req_rd", label: "так", path: "M 325 2258 L 140 2258 L 140 2317", lpos: [240, 2248] },
+
+      { from: "s_sub_req_rd", to: "r_sub_req_ui" },
+      { from: "r_sub_req_ui", to: "s_sub_req_ui" },
+      { from: "s_sub_req_ui", to: "r_sub_req_srv" },
+      { from: "r_sub_req_srv", to: "d11" },
+
+      // D11
+      { from: "d11", to: "s_auth_req", label: "ні, гість", lpos: [740, 2494] },
+      { from: "s_auth_req", to: "r_auth_req_ui" },
+      { from: "r_auth_req_ui", to: "s_auth_req_ui" },
+      { from: "s_auth_req_ui", to: "r_auth_req_rd" },
+      { from: "r_auth_req_rd", to: "stop_guest" },
+
+      { from: "d11", to: "s_to_sub", label: "так", path: "M 883 2454 L 952 2454 L 952 2650 L 937 2650", lpos: [924, 2444] },
+      { from: "s_to_sub", to: "r_sub_svc" },
+      { from: "r_sub_svc", to: "a_proc_sub" },
+      { from: "a_proc_sub", to: "s_sub_resp" },
+      { from: "s_sub_resp", to: "a_wait_sub" },
+      { from: "a_wait_sub", to: "d12" },
+
+      // D12
+      { from: "d12", to: "a_log_to", label: "ні, тайм-аут", lpos: [740, 2876] },
+      { from: "a_log_to", to: "s_to_err" },
+      { from: "s_to_err", to: "r_to_err_ui" },
+      { from: "r_to_err_ui", to: "s_to_err_ui" },
+      { from: "s_to_err_ui", to: "r_to_err_rd" },
+      { from: "r_to_err_rd", to: "stop_to" },
+
+      { from: "d12", to: "r_sub_resp", label: "так", path: "M 887 2830 L 948 2830 L 948 3082 L 926 3082", lpos: [924, 2820] },
+      { from: "r_sub_resp", to: "d13" },
+
+      // D13
+      { from: "d13", to: "s_pay_rej", label: "ні, оплату відхилено", lpos: [740, 3190] },
+      { from: "s_pay_rej", to: "r_pay_rej_ui" },
+      { from: "r_pay_rej_ui", to: "s_pay_rej_ui" },
+      { from: "s_pay_rej_ui", to: "r_pay_rej_rd" },
+      { from: "r_pay_rej_rd", to: "stop_rej" },
+
+      { from: "d13", to: "a_upd_sub", label: "так", path: "M 943 3148 L 964 3148 L 964 3348 L 923 3348", lpos: [960, 3236] },
+
+      // FORK 2 & JOIN 2
+      { from: "a_upd_sub", to: "fork2" },
+      { from: "fork2", to: "s_conf_act", path: "M 720 3408 L 720 3431" },
+      { from: "s_conf_act", to: "r_conf_ui" },
+      { from: "r_conf_ui", to: "s_conf_ui" },
+      { from: "s_conf_ui", to: "r_conf_rd" },
+      { from: "r_conf_rd", to: "join2", path: "M 140 3531 L 140 3570 L 470 3570" },
+
+      { from: "fork2", to: "a_cont_nowait", path: "M 904 3408 L 904 3431" },
+      { from: "a_cont_nowait", to: "join2", path: "M 904 3473 L 904 3566" },
+
+      { from: "join2", to: "m_d8", path: "M 785 3574 L 785 3598" },
+      { from: "m_d8", to: "a_load_ch" },
+
+      // Phase 4
+      { from: "a_load_ch", to: "d15" },
+      { from: "d15", to: "s_ch_err", label: "ні, помилка завантаження", lpos: [718, 3768] },
+      { from: "s_ch_err", to: "r_ch_err_ui" },
+      { from: "r_ch_err_ui", to: "s_ch_err_ui" },
+      { from: "s_ch_err_ui", to: "r_ch_err_rd" },
+      { from: "r_ch_err_rd", to: "stop_ch_err" },
+
+      { from: "d15", to: "d16", label: "так", path: "M 887 3726 L 948 3726 L 948 3928 L 925 3928", lpos: [924, 3716] },
+      { from: "d16", to: "s_ch_empty", label: "ні, 0 глав", lpos: [740, 3968] },
+      { from: "s_ch_empty", to: "r_ch_empty_ui" },
+      { from: "r_ch_empty_ui", to: "s_ch_empty_ui" },
+      { from: "s_ch_empty_ui", to: "r_ch_empty_rd" },
+      { from: "r_ch_empty_rd", to: "stop_ch_empty" },
+
+      { from: "d16", to: "s_ch_list", label: "так", path: "M 925 3928 L 954 3928 L 954 4130 L 928 4130", lpos: [950, 4020] },
+      { from: "s_ch_list", to: "r_ch_list" },
+      { from: "r_ch_list", to: "w1" },
+      { from: "w1", to: "a_render_ch", label: "так", lpos: [430, 4248] },
+      { from: "a_render_ch", to: "w1", label: "так", path: "M 354 4282 L 320 4282 L 320 4202 L 341 4202", lpos: [320, 4242] },
+      { from: "w1", to: "s_ch_list_ui", label: "Ні", path: "M 519 4202 L 548 4202 L 548 4356 L 524 4356", lpos: [548, 4282] },
+
+      { from: "s_ch_list_ui", to: "r_ch_list_rd" },
+      { from: "r_ch_list_rd", to: "a_wait_ch" },
+      { from: "a_wait_ch", to: "d17" },
+      { from: "d17", to: "stop_ch_to", label: "Ні, пішов або\nтайм-аут", lpos: [534, 4448] },
+      { from: "d17", to: "s_sel_ch", label: "так", path: "M 338 4484 L 140 4484 L 140 4543", lpos: [240, 4474] },
+
+      { from: "s_sel_ch", to: "r_sel_ch_ui" },
+      { from: "r_sel_ch_ui", to: "s_req_txt" },
+      { from: "s_req_txt", to: "r_req_txt" },
+      { from: "r_req_txt", to: "a_load_txt" },
+      { from: "a_load_txt", to: "d18" },
+
+      { from: "d18", to: "s_txt_ok", label: "так", lpos: [785, 4782] },
+      { from: "s_txt_ok", to: "r_txt_ok_ui" },
+      { from: "r_txt_ok_ui", to: "s_txt_ok_ui" },
+      { from: "s_txt_ok_ui", to: "r_txt_ok_rd" },
+      { from: "r_txt_ok_rd", to: "stop_ok" },
+
+      { from: "d18", to: "s_txt_err", label: "ні, помилка завантаження", path: "M 887 4738 L 948 4738 L 948 4938 L 869 4938", lpos: [918, 4836] },
+      { from: "s_txt_err", to: "r_txt_err_ui" },
+      { from: "r_txt_err_ui", to: "s_txt_err_ui" },
+      { from: "s_txt_err_ui", to: "r_txt_err_rd" },
+      { from: "r_txt_err_rd", to: "stop_txt_err" }
+    ];
+
+    const NODE_MAP = {};
+    NODES.forEach(n => NODE_MAP[n.id] = n);
+
+    const COMMON_HAPPY_CHAPTERS = [
+      "m_d8","a_load_ch","d15","d16","s_ch_list","r_ch_list","w1","a_render_ch",
+      "s_ch_list_ui","r_ch_list_rd","a_wait_ch","d17","s_sel_ch","r_sel_ch_ui",
+      "s_req_txt","r_req_txt","a_load_txt","d18","s_txt_ok","r_txt_ok_ui","s_txt_ok_ui","r_txt_ok_rd","stop_ok"
+    ];
+
+    const COMMON_START = [
+      "start","d0","a_choose","a_link","m_d0","s_open","r_open_ui","s_open_ui","r_open_srv","a_get_book","d1"
+    ];
+
+    const SCENARIOS = {
+      public: new Set([...COMMON_START, "d2", "a_allow_pub", "m_d2", "m_d1", "d8", ...COMMON_HAPPY_CHAPTERS]),
+      author: new Set([...COMMON_START, "d2", "s_chk_acc", "r_chk_acc", "d3", "a_chk_user", "d4", "s_allow_author", "m_d3", "r_chk_res", "m_d2", "m_d1", "d8", ...COMMON_HAPPY_CHAPTERS]),
+      premium: new Set([...COMMON_START, "d2", "s_chk_acc", "r_chk_acc", "d3", "a_chk_user", "d4", "d5", "a_chk_sub", "d6", "s_allow_sub", "m_d3", "r_chk_res", "m_d2", "m_d1", "d8", ...COMMON_HAPPY_CHAPTERS]),
+      subscribe_ok: new Set([
+        ...COMMON_START, "d2", "s_chk_acc", "r_chk_acc", "d3", "a_chk_user", "d4", "d5", "a_chk_sub", "d6", "s_deny_sub1", "m_d3", "r_chk_res", "m_d2", "m_d1",
+        "d8", "d9", "s_req_offer", "r_req_offer", "a_prep_offer", "s_offer", "r_offer_srv", "s_deny_offer", "r_deny_offer",
+        "fork1", "s_f1_err", "r_f1_err", "s_f1_offer", "r_f1_offer", "join1", "a_wait_react", "d10",
+        "s_sub_req_rd", "r_sub_req_ui", "s_sub_req_ui", "r_sub_req_srv", "d11", "s_to_sub", "r_sub_svc", "a_proc_sub", "s_sub_resp",
+        "a_wait_sub", "d12", "r_sub_resp", "d13", "a_upd_sub", "fork2", "s_conf_act", "r_conf_ui", "s_conf_ui", "r_conf_rd", "a_cont_nowait", "join2",
+        ...COMMON_HAPPY_CHAPTERS
+      ]),
+      guest_sub: new Set([
+        ...COMMON_START, "d2", "s_chk_acc", "r_chk_acc", "d3", "d7", "s_deny_sub2", "m_d3", "r_chk_res", "m_d2", "m_d1",
+        "d8", "d9", "s_req_offer", "r_req_offer", "a_prep_offer", "s_offer", "r_offer_srv", "s_deny_offer", "r_deny_offer",
+        "fork1", "s_f1_err", "r_f1_err", "s_f1_offer", "r_f1_offer", "join1", "a_wait_react", "d10",
+        "s_sub_req_rd", "r_sub_req_ui", "s_sub_req_ui", "r_sub_req_srv", "d11",
+        "s_auth_req", "r_auth_req_ui", "s_auth_req_ui", "r_auth_req_rd", "stop_guest"
+      ]),
+      errors: new Set([
+        "a_deny_other", "m_d1", "d8", "d9", "d14",
+        "s_err_na", "r_err_na_ui", "s_err_na_ui", "r_err_na_rd", "stop_na",
+        "s_err_unk", "r_err_unk_ui", "s_err_unk_ui", "r_err_unk_rd", "stop_unk",
+        "d10", "stop_decline",
+        "d11", "s_auth_req", "r_auth_req_ui", "s_auth_req_ui", "r_auth_req_rd", "stop_guest",
+        "d12", "a_log_to", "s_to_err", "r_to_err_ui", "s_to_err_ui", "r_to_err_rd", "stop_to",
+        "d13", "s_pay_rej", "r_pay_rej_ui", "s_pay_rej_ui", "r_pay_rej_rd", "stop_rej",
+        "d15", "s_ch_err", "r_ch_err_ui", "s_ch_err_ui", "r_ch_err_rd", "stop_ch_err",
+        "d16", "s_ch_empty", "r_ch_empty_ui", "s_ch_empty_ui", "r_ch_empty_rd", "stop_ch_empty",
+        "d17", "stop_ch_to",
+        "d18", "s_txt_err", "r_txt_err_ui", "s_txt_err_ui", "r_txt_err_rd", "stop_txt_err"
+      ])
+    };
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, v);
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function getAnchor(node, side) {
+      const w = node.w || (node.type === "start" || node.type === "stop" ? 26 : node.type === "merge" ? 16 : 120);
+      const h = node.h || (node.type === "start" || node.type === "stop" ? 26 : node.type === "merge" ? 16 : 36);
+      if (side === "top") return [node.x, node.y - h / 2];
+      if (side === "bottom") return [node.x, node.y + h / 2];
+      if (side === "left") return [node.x - w / 2, node.y];
+      if (side === "right") return [node.x + w / 2, node.y];
+      return [node.x, node.y];
+    }
+
+    function computeDefaultPath(a, b) {
+      if (Math.abs(a.x - b.x) < 4) {
+        const [x1, y1] = getAnchor(a, "bottom");
+        const [x2, y2] = getAnchor(b, "top");
+        return `M ${x1} ${y1} L ${x2} ${y2}`;
+      }
+      if (Math.abs(a.y - b.y) < 16) {
+        const dirRight = b.x > a.x;
+        const [x1, y1] = getAnchor(a, dirRight ? "right" : "left");
+        const [x2, y2] = getAnchor(b, dirRight ? "left" : "right");
+        return `M ${x1} ${y1} L ${x2} ${y2}`;
+      }
+      const [x1, y1] = getAnchor(a, "bottom");
+      const [x2, y2] = getAnchor(b, b.x > a.x ? "left" : "right");
+      if (y2 > y1 + 10) {
+        const midY = (y1 + y2) / 2;
+        return `M ${x1} ${y1} L ${x1} ${midY} L ${b.x} ${midY} L ${b.x} ${getAnchor(b, "top")[1]}`;
+      }
+      return `M ${x1} ${y1} L ${x2} ${y2}`;
+    }
+
+    function renderDiagram() {
+      const svg = document.getElementById("diagram");
+      svg.setAttribute("width", TOTAL_W);
+      svg.setAttribute("height", TOTAL_H);
+      svg.setAttribute("viewBox", `0 0 ${TOTAL_W} ${TOTAL_H}`);
+      svg.innerHTML = "";
+
+      const defs = el("defs", {}, svg);
+      const marker = el("marker", {
+        id: "arrow",
+        viewBox: "0 0 10 10",
+        refX: "8.5",
+        refY: "5",
+        markerWidth: "6",
+        markerHeight: "6",
+        orient: "auto-start-reverse"
+      }, defs);
+      el("path", { d: "M 0 1.5 L 8.5 5 L 0 8.5 z", fill: "var(--edge-color)" }, marker);
+
+      const markerHi = el("marker", {
+        id: "arrowHi",
+        viewBox: "0 0 10 10",
+        refX: "8.5",
+        refY: "5",
+        markerWidth: "6",
+        markerHeight: "6",
+        orient: "auto-start-reverse"
+      }, defs);
+      el("path", { d: "M 0 1.5 L 8.5 5 L 0 8.5 z", fill: "#2563eb" }, markerHi);
+
+      // Swimlane backgrounds
+      const bgLayer = el("g", { id: "layer-bg" }, svg);
+      SWIMLANES.forEach((l, i) => {
+        el("rect", {
+          x: l.x,
+          y: HEADER_H,
+          width: l.w,
+          height: TOTAL_H - HEADER_H,
+          fill: i % 2 === 0 ? "var(--lane-a)" : "var(--lane-b)",
+          stroke: "var(--lane-border)",
+          "stroke-width": 1
+        }, bgLayer);
+      });
+
+      // Phase faint bands
+      PHASES.forEach(p => {
+        el("rect", {
+          x: 0, y: p.y1, width: TOTAL_W, height: p.y2 - p.y1,
+          fill: `var(${p.colorVar})`,
+          "pointer-events": "none"
+        }, bgLayer);
+        el("text", {
+          x: 12, y: p.y1 + 20,
+          fill: "var(--text-soft)",
+          "font-size": 11,
+          "font-weight": 700,
+          opacity: 0.75
+        }, bgLayer).textContent = p.label;
+      });
+
+      // Edges layer
+      const edgeLayer = el("g", { id: "layer-edges" }, svg);
+      EDGES.forEach((e, idx) => {
+        const a = NODE_MAP[e.from];
+        const b = NODE_MAP[e.to];
+        if (!a || !b) return;
+        const g = el("g", {
+          class: "edge-group",
+          "data-from": e.from,
+          "data-to": e.to,
+          "data-idx": idx
+        }, edgeLayer);
+        const d = e.path || computeDefaultPath(a, b);
+        el("path", {
+          class: "edge-path",
+          d,
+          "marker-end": "url(#arrow)"
+        }, g);
+
+        if (e.label) {
+          const lines = e.label.split("\n");
+          let lx, ly;
+          if (e.lpos) {
+            [lx, ly] = e.lpos;
+          } else {
+            lx = (a.x + b.x) / 2;
+            ly = (a.y + b.y) / 2;
+          }
+          const maxLen = Math.max(...lines.map(s => s.length));
+          const pw = Math.max(28, maxLen * 6.5 + 12);
+          const ph = lines.length * 13 + 5;
+          el("rect", {
+            class: "edge-label-bg",
+            x: lx - pw / 2,
+            y: ly - ph / 2,
+            width: pw,
+            height: ph,
+            rx: 5
+          }, g);
+          lines.forEach((line, li) => {
+            const t = el("text", {
+              class: "edge-label-text",
+              x: lx,
+              y: ly - ((lines.length - 1) * 6.5) + li * 13
+            }, g);
+            t.textContent = line;
+          });
+        }
+      });
+
+      // Nodes layer
+      const nodeLayer = el("g", { id: "layer-nodes" }, svg);
+      NODES.forEach(n => {
+        const g = el("g", {
+          class: "node-group",
+          "data-id": n.id,
+          "data-phase": n.phase,
+          "data-lane": n.lane
+        }, nodeLayer);
+
+        if (n.type === "start") {
+          el("circle", { class: "shape-outline", cx: n.x, cy: n.y, r: 11, fill: "var(--start-fill)" }, g);
+        } else if (n.type === "stop") {
+          el("circle", { class: "shape-outline", cx: n.x, cy: n.y, r: 12, fill: "var(--surface)", stroke: "var(--stop-ring)", "stroke-width": 2 }, g);
+          el("circle", { cx: n.x, cy: n.y, r: 6.5, fill: "var(--stop-fill)" }, g);
+        } else if (n.type === "merge") {
+          const r = 9;
+          el("polygon", {
+            class: "shape-outline",
+            points: `${n.x},${n.y - r} ${n.x + r},${n.y} ${n.x},${n.y + r} ${n.x - r},${n.y}`,
+            fill: "var(--merge-fill)",
+            stroke: "var(--merge-stroke)",
+            "stroke-width": 1.6
+          }, g);
+        } else if (n.type === "fork" || n.type === "join") {
+          const w = n.w || 220;
+          const h = n.h || 8;
+          el("rect", {
+            class: "shape-outline",
+            x: n.x - w / 2,
+            y: n.y - h / 2,
+            width: w,
+            height: h,
+            rx: 3,
+            fill: "var(--fork-fill)"
+          }, g);
+        } else if (n.type === "decision" || n.type === "while") {
+          const w = n.w || 180;
+          const h = n.h || 52;
+          const dx = Math.min(24, w * 0.16);
+          const pts = `${n.x - w / 2 + dx},${n.y - h / 2} ${n.x + w / 2 - dx},${n.y - h / 2} ${n.x + w / 2},${n.y} ${n.x + w / 2 - dx},${n.y + h / 2} ${n.x - w / 2 + dx},${n.y + h / 2} ${n.x - w / 2},${n.y}`;
+          el("polygon", {
+            class: "shape-outline",
+            points: pts,
+            fill: "var(--dec-fill)",
+            stroke: "var(--dec-stroke)",
+            "stroke-width": 1.6
+          }, g);
+          drawText(g, n.x, n.y, n.text, "node-text dec");
+        } else if (n.type === "send") {
+          const w = n.w || 170;
+          const h = n.h || 40;
+          const x = n.x - w / 2;
+          const y = n.y - h / 2;
+          const pts = `${x},${y} ${x + w - 12},${y} ${x + w},${n.y} ${x + w - 12},${y + h} ${x},${y + h}`;
+          el("polygon", {
+            class: "shape-outline",
+            points: pts,
+            fill: "var(--send-fill)",
+            stroke: "var(--send-stroke)",
+            "stroke-width": 1.5
+          }, g);
+          drawText(g, n.x - 4, n.y, n.text, "node-text");
+        } else if (n.type === "receive") {
+          const w = n.w || 160;
+          const h = n.h || 40;
+          const x = n.x - w / 2;
+          const y = n.y - h / 2;
+          const pts = `${x},${y} ${x + w},${y} ${x + w},${y + h} ${x},${y + h} ${x + 12},${n.y}`;
+          el("polygon", {
+            class: "shape-outline",
+            points: pts,
+            fill: "var(--recv-fill)",
+            stroke: "var(--recv-stroke)",
+            "stroke-width": 1.5
+          }, g);
+          drawText(g, n.x + 5, n.y, n.text, "node-text");
+        } else {
+          const w = n.w || 156;
+          const h = n.h || 36;
+          el("rect", {
+            class: "shape-outline",
+            x: n.x - w / 2,
+            y: n.y - h / 2,
+            width: w,
+            height: h,
+            rx: 9,
+            fill: "var(--action-fill)",
+            stroke: "var(--action-stroke)",
+            "stroke-width": 1.4
+          }, g);
+          drawText(g, n.x, n.y, n.text, "node-text");
+        }
+
+        g.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectNode(n.id);
+        });
+      });
+
+      // Swimlane header bar drawn on top
+      const headLayer = el("g", { id: "layer-headers" }, svg);
+      SWIMLANES.forEach(l => {
+        el("rect", {
+          x: l.x,
+          y: 0,
+          width: l.w,
+          height: HEADER_H,
+          fill: "var(--lane-head-bg)",
+          stroke: "var(--lane-border)",
+          "stroke-width": 1
+        }, headLayer);
+        el("text", {
+          x: l.x + l.w / 2,
+          y: HEADER_H / 2 + 1,
+          fill: "var(--lane-head-text)",
+          "font-size": 13,
+          "font-weight": 700,
+          "text-anchor": "middle",
+          "dominant-baseline": "middle"
+        }, headLayer).textContent = l.label;
+      });
+    }
+
+    function drawText(parent, x, y, text, cls) {
+      const lines = (text || "").split("\n");
+      lines.forEach((line, i) => {
+        const t = el("text", {
+          class: cls,
+          x,
+          y: y - ((lines.length - 1) * 6.8) + i * 13.6
+        }, parent);
+        t.textContent = line;
+      });
+    }
+
+    // Zoom & pan state
+    let zoom = 1;
+    const scroller = document.getElementById("scroller");
+    const stage = document.getElementById("stage");
+    const zoomVal = document.getElementById("zoomVal");
+
+    function applyZoom(val) {
+      zoom = Math.max(0.3, Math.min(2.2, val));
+      const svg = document.getElementById("diagram");
+      svg.style.width = `${TOTAL_W * zoom}px`;
+      svg.style.height = `${TOTAL_H * zoom}px`;
+      zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function fitWidth() {
+      const avail = scroller.clientWidth - 20;
+      applyZoom(avail / TOTAL_W);
+    }
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoom + 0.12));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoom - 0.12));
+    document.getElementById("zoomResetBtn").addEventListener("click", () => applyZoom(1));
+    document.getElementById("fitWidthBtn").addEventListener("click", fitWidth);
+
+    scroller.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        applyZoom(zoom + delta);
+      }
+    }, { passive: false });
+
+    // Drag to pan
+    let isDragging = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
+    scroller.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".node-group")) return;
+      isDragging = true;
+      scroller.classList.add("dragging");
+      startX = e.clientX;
+      startY = e.clientY;
+      scrollL = scroller.scrollLeft;
+      scrollT = scroller.scrollTop;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      scroller.scrollLeft = scrollL - (e.clientX - startX);
+      scroller.scrollTop = scrollT - (e.clientY - startY);
+    });
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+      scroller.classList.remove("dragging");
+    });
+
+    // Inspector drawer
+    let selectedId = null;
+    const drawer = document.getElementById("drawer");
+    const drawerBody = document.getElementById("drawerBody");
+
+    function selectNode(id) {
+      selectedId = id;
+      const n = NODE_MAP[id];
+      if (!n) return;
+      document.querySelectorAll(".node-group").forEach(g => g.classList.remove("selected"));
+      document.querySelectorAll(".edge-group").forEach(g => g.classList.remove("highlighted"));
+      const ng = document.querySelector(`.node-group[data-id="${id}"]`);
+      if (ng) ng.classList.add("selected");
+
+      const inc = EDGES.filter(e => e.to === id);
+      const out = EDGES.filter(e => e.from === id);
+      EDGES.forEach((e, idx) => {
+        if (e.from === id || e.to === id) {
+          const eg = document.querySelector(`.edge-group[data-idx="${idx}"]`);
+          if (eg) {
+            eg.classList.add("highlighted");
+            const p = eg.querySelector(".edge-path");
+            if (p) p.setAttribute("marker-end", "url(#arrowHi)");
+          }
+        } else {
+          const eg = document.querySelector(`.edge-group[data-idx="${idx}"]`);
+          const p = eg && eg.querySelector(".edge-path");
+          if (p) p.setAttribute("marker-end", "url(#arrow)");
+        }
+      });
+
+      const phaseLabel = (PHASES.find(p => p.id === n.phase) || {}).label || n.phase;
+      drawerBody.innerHTML = `
+        <div class="meta-row">
+          <div class="meta-label">Текст вузла</div>
+          <div class="meta-value">${escapeHtml(n.text.replace(/\n/g, " ")) || "(без тексту)"}</div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">Тип</div>
+          <div class="meta-value">${TYPE_LABELS[n.type] || n.type}</div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">Доріжка</div>
+          <div class="meta-value">${n.lane}</div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">Фаза</div>
+          <div class="meta-value">${phaseLabel}</div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">Вхідні зв'язки (${inc.length})</div>
+          <div class="link-list">
+            ${inc.length ? inc.map(e => {
+              const fn = NODE_MAP[e.from];
+              return `<button class="link-item" data-jump="${e.from}">
+                ${e.label ? `<span class="link-branch">${escapeHtml(e.label.replace(/\n/g, " "))}</span>` : ""}
+                <span>${escapeHtml((fn.text || fn.type).replace(/\n/g, " "))}</span>
+              </button>`;
+            }).join("") : `<div style="color:var(--text-soft);font-size:12px;">Немає</div>`}
+          </div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">Вихідні зв'язки (${out.length})</div>
+          <div class="link-list">
+            ${out.length ? out.map(e => {
+              const tn = NODE_MAP[e.to];
+              return `<button class="link-item" data-jump="${e.to}">
+                ${e.label ? `<span class="link-branch">${escapeHtml(e.label.replace(/\n/g, " "))}</span>` : ""}
+                <span>${escapeHtml((tn.text || tn.type).replace(/\n/g, " "))}</span>
+              </button>`;
+            }).join("") : `<div style="color:var(--text-soft);font-size:12px;">Немає</div>`}
+          </div>
+        </div>
+      `;
+      drawer.classList.remove("closed");
+      drawerBody.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-jump");
+          selectNode(targetId);
+          scrollToNode(targetId);
+        });
+      });
+    }
+
+    function scrollToNode(id) {
+      const n = NODE_MAP[id];
+      if (!n) return;
+      scroller.scrollTo({
+        left: Math.max(0, n.x * zoom - scroller.clientWidth / 2),
+        top: Math.max(0, n.y * zoom - scroller.clientHeight / 2),
+        behavior: "smooth"
+      });
+    }
+
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => drawer.classList.add("closed"));
+    scroller.addEventListener("click", (e) => {
+      if (!e.target.closest(".node-group")) {
+        drawer.classList.add("closed");
+      }
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        drawer.classList.add("closed");
+        document.getElementById("pumlModal").classList.remove("open");
+      }
+    });
+
+    // Phase jump
+    document.querySelectorAll("#phaseGroup .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#phaseGroup .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = btn.getAttribute("data-phase");
+        if (p === "all") {
+          scroller.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          const phase = PHASES.find(ph => ph.id === p);
+          if (phase) scroller.scrollTo({ top: Math.max(0, phase.y1 * zoom - 20), behavior: "smooth" });
+        }
+      });
+    });
+
+    // Scenario highlighting
+    document.querySelectorAll("#scenarioGroup .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#scenarioGroup .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const sc = btn.getAttribute("data-scenario");
+        const nodeSet = sc === "all" ? null : SCENARIOS[sc];
+        document.querySelectorAll(".node-group").forEach(g => {
+          const id = g.getAttribute("data-id");
+          g.classList.toggle("dimmed", Boolean(nodeSet && !nodeSet.has(id)));
+        });
+        document.querySelectorAll(".edge-group").forEach(g => {
+          const f = g.getAttribute("data-from");
+          const t = g.getAttribute("data-to");
+          g.classList.toggle("dimmed", Boolean(nodeSet && !(nodeSet.has(f) && nodeSet.has(t))));
+        });
+      });
+    });
+
+    // Search
+    const searchInput = document.getElementById("searchInput");
+    const searchCount = document.getElementById("searchCount");
+    let searchHits = [], searchIdx = -1;
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll(".node-group").forEach(g => g.classList.remove("search-hit"));
+      searchHits = [];
+      searchIdx = -1;
+      if (!q) {
+        searchCount.textContent = "";
+        return;
+      }
+      NODES.forEach(n => {
+        if ((n.text || "").toLowerCase().includes(q) || n.lane.toLowerCase().includes(q)) {
+          searchHits.push(n.id);
+          const ng = document.querySelector(`.node-group[data-id="${n.id}"]`);
+          if (ng) ng.classList.add("search-hit");
+        }
+      });
+      searchCount.textContent = searchHits.length ? `Знайдено: ${searchHits.length}` : "Нічого";
+    });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && searchHits.length) {
+        searchIdx = (searchIdx + 1) % searchHits.length;
+        const id = searchHits[searchIdx];
+        selectNode(id);
+        scrollToNode(id);
+      }
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "Темна тема" : "Світла тема";
+    });
+
+    // PlantUML Modal
+    const pumlModal = document.getElementById("pumlModal");
+    document.getElementById("pumlPre").textContent = ORIGINAL_PUML;
+    document.getElementById("pumlBtn").addEventListener("click", () => pumlModal.classList.add("open"));
+    document.getElementById("closeModalBtn").addEventListener("click", () => pumlModal.classList.remove("open"));
+    pumlModal.addEventListener("click", (e) => {
+      if (e.target === pumlModal) pumlModal.classList.remove("open");
+    });
+
+    document.getElementById("copyPumlBtn").addEventListener("click", () => {
+      const ta = document.createElement("textarea");
+      ta.value = ORIGINAL_PUML;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Код PlantUML скопійовано");
+      } catch (err) {
+        showToast("Не вдалося скопіювати");
+      }
+      document.body.removeChild(ta);
+    });
+
+    // Export SVG
+    document.getElementById("exportSvgBtn").addEventListener("click", () => {
+      const svg = document.getElementById("diagram");
+      const clone = svg.cloneNode(true);
+      clone.setAttribute("width", TOTAL_W);
+      clone.setAttribute("height", TOTAL_H);
+      const data = new XMLSerializer().serializeToString(clone);
+      downloadFile("read-a-book-activity-diagram.svg", data, "image/svg+xml;charset=utf-8");
+      showToast("SVG збережено");
+    });
+
+    // Export HTML
+    document.getElementById("exportHtmlBtn").addEventListener("click", () => {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      downloadFile("read-a-book-activity-diagram.html", html, "text/html;charset=utf-8");
+      showToast("HTML збережено");
+    });
+
+    function downloadFile(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // Init
+    renderDiagram();
+    fitWidth();
+    window.addEventListener("resize", () => {
+      // Keep zoom responsive without overriding manual zoom drastically
+    });
+  </script>
+</body>
+</html>
