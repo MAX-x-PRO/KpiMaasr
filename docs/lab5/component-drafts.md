@@ -8,10 +8,10 @@
 
 ### Внутрішні
 
-- ReaderAPI
-- AccountAPI
-- AuthoringModAPI
-- ComunityAPI
+- ReaderAPI - читання, вибір книг
+- AccountAPI - все про акаунт і підписку
+- AuthoringModAPI - авторизація та модерація
+- ComunityAPI - полиці, коментарі, все, що пов'язано з комьюніті
 
 #### Services:
 - ReaderService - читати книгу
@@ -22,4 +22,5 @@
 - CommunityService - коментарі, рецензії
 - ModerationService - модерація коментарів/книг
 
-- **LibraryDB**
+### База даних:
+**LibraryDB**: User, Book, BookMetadata, Chapter, Genre, Shelf, Review, Comment
